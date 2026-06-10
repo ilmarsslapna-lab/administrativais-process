@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administratīvā pārkāpuma process — VPK</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1a2a5e;--blue:#1e4d8c;--gold:#d4a017;--gold-light:#f0d060;--cream:#faf8f2;--warm:#fff9eb;--dark:#0f1a3a;--text:#2a2a2a;--muted:#6b7280;--card-bg:#fff;--border:#e5e1d8;--green:#2d6a4f;--red:#9b2226;--radius:12px}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Source Sans 3',sans-serif;background:var(--cream);color:var(--text);line-height:1.7;font-size:16px}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--dark),var(--navy) 40%,var(--blue));color:#fff;padding:60px 40px 50px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-100px;right:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(212,160,23,.15),transparent 70%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--gold),var(--gold-light),var(--gold))}
+.hero-inner{max-width:1000px;margin:0 auto;position:relative;z-index:1}
+.hero-badge{display:inline-block;background:rgba(212,160,23,.2);border:1px solid rgba(212,160,23,.4);color:var(--gold-light);padding:5px 16px;border-radius:20px;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:20px;font-weight:600}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;line-height:1.15;margin-bottom:12px}
+.hero h1 span{color:var(--gold-light)}
+.hero p{font-size:1.05rem;color:rgba(255,255,255,.7);max-width:600px;font-weight:300}
+
+/* SEARCH */
+.search-results{background:var(--card-bg);border-radius:var(--radius);box-shadow:0 8px 32px rgba(0,0,0,.12);margin-top:8px;display:none;max-height:400px;overflow-y:auto;position:absolute;left:0;right:0;z-index:110}
+.search-results.show{display:block}
+.sr-item{padding:14px 20px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.sr-item:hover{background:var(--warm)}
+.sr-item:last-child{border-bottom:none}
+.sr-item .sr-section{font-size:.75rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:1px}
+.sr-item .sr-text{font-size:.92rem;color:var(--text)}
+.sr-item mark{background:rgba(212,160,23,.25);color:inherit;border-radius:2px;padding:0 2px}
+.sr-none{padding:20px;text-align:center;color:var(--muted);font-size:.95rem}
+
+/* NAV */
+.nav-bar{background:var(--card-bg);border-bottom:1px solid var(--border);padding:0 20px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.nav-inner{max-width:1000px;margin:0 auto;padding:10px 0;position:relative}
+.nav-search-row{display:flex;align-items:center;gap:10px}
+.search-box{flex:1;background:var(--cream);border-radius:8px;padding:2px;display:flex;border:1.5px solid var(--border);transition:border-color .2s}
+.search-box:focus-within{border-color:var(--navy)}
+.search-box input{flex:1;border:none;outline:none;padding:9px 14px;font-size:.9rem;font-family:inherit;background:none;min-width:0}
+.search-box button{background:var(--navy);color:#fff;border:none;padding:9px 18px;border-radius:6px;font-weight:600;cursor:pointer;font-family:inherit;font-size:.85rem;white-space:nowrap}
+.nav-select-wrap{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.nav-select{padding:9px 36px 9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:.88rem;font-weight:600;color:var(--navy);background:var(--cream);cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231a2a5e' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;transition:border-color .2s;max-width:420px}
+.nav-select:focus{border-color:var(--navy);outline:none}
+.nav-select option{font-weight:400}
+.nav-label{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+@media(max-width:700px){
+  .nav-search-row{flex-wrap:wrap}
+  .search-box{order:1;flex:1 1 100%}
+  .nav-select-wrap{order:2;flex:1 1 100%}
+  .nav-select{flex:1;max-width:none}
+}
+
+/* MAIN */
+.main{max-width:1000px;margin:0 auto;padding:40px 20px 80px}
+
+/* SECTION */
+.section{margin-bottom:48px;scroll-margin-top:90px}
+.section-header{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid var(--border)}
+.section-num{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--navy);min-width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(26,42,94,.08),rgba(30,77,140,.08));border-radius:var(--radius)}
+.section-title{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;color:var(--navy);line-height:1.3}
+
+/* CARDS */
+.card{background:var(--card-bg);border-radius:var(--radius);padding:24px 28px;margin-bottom:14px;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.04);transition:box-shadow .2s}
+.card:hover{box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.card-label{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.card h3{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--navy);margin-bottom:10px}
+.card p,.card li{font-size:.93rem;color:var(--text);line-height:1.75}
+.card ul{padding-left:20px;margin-top:6px}
+.card li{margin-bottom:3px}
+.card li::marker{color:var(--gold)}
+.highlight{background:linear-gradient(135deg,var(--warm),#fff8e0);border-left:4px solid var(--gold);padding:14px 18px;border-radius:0 8px 8px 0;margin:10px 0;font-size:.93rem}
+.highlight strong{color:var(--navy)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.two-col{grid-template-columns:1fr}}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:14px}
+.tag{display:inline-block;padding:3px 10px;border-radius:6px;font-size:.8rem;font-weight:600;margin:2px}
+.tag-blue{background:rgba(30,77,140,.1);color:var(--blue)}
+.tag-gold{background:rgba(212,160,23,.15);color:#8b6914}
+.tag-green{background:rgba(45,106,79,.1);color:var(--green)}
+.tag-red{background:rgba(155,34,38,.1);color:var(--red)}
+
+/* CALCULATOR SECTIONS */
+.calc-section{background:var(--card-bg);border-radius:var(--radius);padding:28px;margin-bottom:14px;border:2px solid var(--navy);box-shadow:0 4px 20px rgba(26,42,94,.1)}
+.calc-section h3{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.calc-section h3 .icon{width:36px;height:36px;background:var(--navy);color:var(--gold-light);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-weight:600;font-size:.88rem;color:var(--navy);margin-bottom:5px}
+.form-group select,.form-group input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:.93rem;background:var(--cream);transition:border-color .2s}
+.form-group select:focus,.form-group input:focus{border-color:var(--navy);outline:none}
+.calc-btn{background:var(--navy);color:#fff;border:none;padding:12px 28px;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.95rem;transition:background .2s;width:100%}
+.calc-btn:hover{background:var(--blue)}
+.calc-result{margin-top:16px;padding:18px;background:linear-gradient(135deg,var(--warm),#fff5cc);border-radius:10px;border:1px solid rgba(212,160,23,.3);display:none}
+.calc-result.show{display:block}
+.calc-result h4{color:var(--navy);font-size:1rem;margin-bottom:8px}
+.calc-result .date-big{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--navy);font-weight:900}
+.calc-result .detail{font-size:.88rem;color:var(--muted);margin-top:6px}
+.calc-result .warning{color:var(--red);font-weight:600;margin-top:8px;font-size:.9rem}
+
+/* FOOTER */
+.footer{background:var(--dark);color:rgba(255,255,255,.5);text-align:center;padding:28px 20px;font-size:.85rem}
+.footer strong{color:var(--gold-light)}
+
+/* SCROLL TOP */
+.scroll-top{position:fixed;bottom:24px;right:24px;width:46px;height:46px;background:var(--navy);color:var(--gold-light);border:none;border-radius:50%;font-size:1.3rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2);opacity:0;transition:opacity .3s;z-index:99}
+.scroll-top.visible{opacity:1}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--gold);z-index:200;transition:width .1s}
+.search-highlight{background:rgba(212,160,23,.35);border-radius:2px;padding:0 1px;transition:background .3s}
+.card.search-target{box-shadow:0 0 0 3px var(--gold),0 4px 20px rgba(212,160,23,.25);transition:box-shadow .3s}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Valsts Policijas Koledža</div>
+    <h1>Administratīvā <span>pārkāpuma</span> process</h1>
+    <p>Pilns kursa konspekts ar meklētāju, termiņu un paziņošanas kalkulatoriem.</p>
+  </div>
+</div>
+
+<!-- NAV + SEARCH (sticky) -->
+<div class="nav-bar">
+  <div class="nav-inner">
+    <div class="nav-search-row">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Meklēt pantu, terminu, jēdzienu..." autocomplete="off">
+        <button onclick="doSearch()">Meklēt</button>
+      </div>
+      <div class="nav-select-wrap">
+        <span class="nav-label">Sadaļa:</span>
+        <select class="nav-select" id="navSelect" onchange="scrollTo_(this.value)">
+      <option value="tcalc">⚙ Kalkulatori — Paziņošana un termiņi</option>
+      <option value="t1" selected>1. Administratīvā pārkāpuma procesa un atbildības būtība</option>
+      <option value="t2">2. AP jēdziens, sastāvs un nošķiršana</option>
+      <option value="t3">3. Administratīvā soda mērķis un veidi</option>
+      <option value="t4">4. Personas APP, to tiesības un pienākumi</option>
+      <option value="t5">5. Procesuālie dokumenti un paziņošana</option>
+      <option value="t6">6. Procesuālie termiņi</option>
+      <option value="t7">7. Procesuālās sankcijas</option>
+      <option value="t8">8. Procesuālie piespiedu līdzekļi</option>
+      <option value="t9">9. Konfiskācija APP</option>
+      <option value="t10">10. Pierādījumi APP</option>
+      <option value="t11">11. Izmeklēšanas darbības APP</option>
+      <option value="t12">12. APP iestādē</option>
+      <option value="t13">13. AP lietas sagatavošana izskatīšanai</option>
+      <option value="t14">14. AP lietas izskatīšana</option>
+      <option value="t15">15–16. Lēmums AP lietā</option>
+      <option value="t17">17. Lēmuma pārsūdzēšana</option>
+      <option value="t18">18. Lēmuma izpildes regulējums</option>
+      <option value="t19">19. Atsevišķu AP izmeklēšana</option>
+      <option value="tarv">★ Valsts policijas darbs ar ārvalstniekiem</option>
+      <option value="tasl">★ Administratīvo sodu likums (pārvaldes, sab. kārtības, valodas joma)</option>
+      <option value="tkp">★ Kontrolpirkumi</option>
+    </select>
+      </div>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ===== KALKULATORI ===== -->
+<div class="section" id="tcalc">
+  <div class="section-header">
+    <div class="section-num">⚙</div>
+    <div class="section-title">Kalkulatori</div>
+  </div>
+
+  <!-- PAZIŅOŠANAS KALKULATORS -->
+  <div class="calc-section">
+    <h3><span class="icon">✉</span> Paziņošanas termiņa kalkulators</h3>
+    <p style="font-size:.9rem;color:var(--muted);margin-bottom:16px">Aprēķina, kad dokuments uzskatāms par paziņotu atkarībā no nosūtīšanas veida (AAL 81. pants, Paziņošanas likums)</p>
+    <div class="two-col">
+      <div class="form-group">
+        <label>Nosūtīšanas / izsniegšanas datums</label>
+        <input type="date" id="pazDate">
+      </div>
+      <div class="form-group">
+        <label>Paziņošanas veids</label>
+        <select id="pazType">
+          <option value="klat">Klātienē (personīgi izsniegts)</option>
+          <option value="epasts">E-pasts / oficālā elektroniskā adrese (+2 d.d.)</option>
+          <option value="vis">Valsts informācijas sistēma (+2 d.d.)</option>
+          <option value="pasts">Vienkāršā pasta sūtījumā (+8 d.)</option>
+          <option value="ieteikts">Ierakstīts pasta sūtījums (+8 d.)</option>
+        </select>
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calcPaz()">Aprēķināt paziņošanas datumu</button>
+    <div class="calc-result" id="pazResult"></div>
+  </div>
+
+  <!-- TERMIŅU KALKULATORS -->
+  <div class="calc-section">
+    <h3><span class="icon">⏱</span> Procesuālo termiņu kalkulators</h3>
+    <p style="font-size:.9rem;color:var(--muted);margin-bottom:16px">Aprēķina termiņa beigu datumu, ņemot vērā svētku dienas un brīvdienas (AAL 58.–59. pants)</p>
+    <div class="two-col">
+      <div class="form-group">
+        <label>Termiņa veids</label>
+        <select id="termType">
+          <option value="3dd">3 darba dienas — lēmums uzsākt/atteikt APP / pārsūtīt materiālus</option>
+          <option value="5d">5 dienas — pavēste uz izskatīšanu pirms ir paziņots</option>
+          <option value="7d">7 dienas — lēmums AP lietā jāpaziņo dalībniekiem</option>
+          <option value="10dd">10 darba dienas — lūgums atzīt par cietušo/aizskartā mantas īpašnieku</option>
+          <option value="15d">15 dienas — nosacīta daļēja atbrīvošana (50% naudas soda nomaksa)</option>
+          <option value="10dd_pars">10 darba dienas — pārsūdzēšanas termiņš augstākai amatpersonai (168.p.)</option>
+          <option value="30d">30 dienas — kalendāra dienu termiņš</option>
+          <option value="1m">1 mēnesis — lēmums AP lietā (133.p.) / naudas soda samaksa (262.p.)</option>
+          <option value="4m">4 mēneši — lēmuma pagarināšana AP lietā</option>
+          <option value="6m">6 mēneši — ekspertīzes pagarinājums</option>
+          <option value="9m">9 mēneši — ja nav lēmums, jāizbeidz APP</option>
+          <option value="1g">1 gads — naudas soda samaksas atlikšana/sadalīšana</option>
+          <option value="2g">2 gadi — noilguma termiņš AP / soda izpildes noilgums</option>
+          <option value="3g">3 gadi — noilgums konstatētam AP</option>
+          <option value="5g">5 gadi — lēmuma par sodu izpildes noilgums</option>
+          <option value="custom">Cits termiņš (ievadīt manuāli)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Termiņa sākuma datums</label>
+        <input type="date" id="termDate">
+      </div>
+    </div>
+    <div class="form-group" id="customTermGroup" style="display:none">
+      <label>Cits termiņš</label>
+      <div style="display:flex;gap:8px">
+        <input type="number" id="customNum" min="1" value="10" style="width:80px">
+        <select id="customUnit" style="flex:1">
+          <option value="d">dienas</option>
+          <option value="dd">darba dienas</option>
+          <option value="m">mēneši</option>
+          <option value="g">gadi</option>
+        </select>
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calcTerm()">Aprēķināt termiņa beigas</button>
+    <div class="calc-result" id="termResult"></div>
+  </div>
+
+  <!-- APVIENOTAIS KALKULATORS -->
+  <div class="calc-section">
+    <h3><span class="icon">⚡</span> Apvienotais kalkulators — paziņošana + termiņš</h3>
+    <p style="font-size:.9rem;color:var(--muted);margin-bottom:16px">Aprēķina gala termiņu, ņemot vērā paziņošanas veidu un procesuālo termiņu kopā. Piemēram: lēmums nosūtīts pa pastu → paziņots +8 d. → pārsūdzēšana 10 d.d. → gala datums.</p>
+    <div class="two-col">
+      <div class="form-group">
+        <label>1. solis — Dokumenta nosūtīšanas datums</label>
+        <input type="date" id="comboDate">
+      </div>
+      <div class="form-group">
+        <label>2. solis — Paziņošanas veids</label>
+        <select id="comboNotif">
+          <option value="klat">Klātienē (personīgi izsniegts)</option>
+          <option value="epasts">E-pasts / oficiālā e-adrese (+2 d.d.)</option>
+          <option value="vis">Valsts informācijas sistēma (+2 d.d.)</option>
+          <option value="pasts" selected>Vienkāršā pasta sūtījumā (+8 d.)</option>
+          <option value="ieteikts">Ierakstīts pasta sūtījums (+8 d.)</option>
+        </select>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="form-group">
+        <label>3. solis — Termiņa veids (sākas pēc paziņošanas)</label>
+        <select id="comboTerm">
+          <option value="10dd">10 darba dienas — pārsūdzēšanas termiņš (168.p.)</option>
+          <option value="10dd2">10 darba dienas — cietušā statusa lūgums (126.p.)</option>
+          <option value="5dd">5 darba dienas — termiņa atjaunošanas lēmums (169.p.)</option>
+          <option value="15d">15 dienas — nosacīta daļēja atbrīvošana 50% (154.p.)</option>
+          <option value="1m">1 mēnesis — naudas soda brīvprātīga samaksa (262.p.)</option>
+          <option value="custom">Cits termiņš (ievadīt manuāli)</option>
+        </select>
+      </div>
+      <div class="form-group" id="comboCustomGroup" style="display:none">
+        <label>Cits termiņš</label>
+        <div style="display:flex;gap:8px">
+          <input type="number" id="comboCustomNum" min="1" value="10" style="width:80px">
+          <select id="comboCustomUnit" style="flex:1">
+            <option value="d">dienas</option>
+            <option value="dd">darba dienas</option>
+            <option value="m">mēneši</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calcCombo()">Aprēķināt gala termiņu</button>
+    <div class="calc-result" id="comboResult"></div>
+  </div>
+</div>
+
+<!-- ===== 1. TĒMA ===== -->
+<div class="section" id="t1">
+  <div class="section-header"><div class="section-num">01</div><div class="section-title">Administratīvā pārkāpuma procesa un administratīvās atbildības būtība</div></div>
+  <div class="card"><div class="card-label">Normatīvais regulējums</div><h3>Galvenie tiesību avoti</h3>
+    <ul><li><strong>Administratīvās atbildības likums (AAL)</strong> — spēkā no 01.07.2020, aizstāja 1985. gada LAPK (vairāk par 150 grozījumiem)</li>
+    <li>Nozaru likumi — nosaka konkrētos pārkāpumus un sankcijas (LAPK tie bija konsolidēti vienā kodeksā)</li>
+    <li>Pašvaldību saistošie noteikumi — var noteikt administratīvo atbildību Pašvaldību likumā paredzētajos gadījumos</li>
+    <li>Ministru kabineta noteikumi — izdoti uz nozaru likumu pamata</li>
+    <li>Valsts policijas pavēle Nr.6064 «Vadlīnijas par administratīvā pārkāpuma procesa uzsākšanu un soda piemērošanu»</li>
+    <li>Valsts policijas pavēle Nr.3064 «Vadlīnijas par administratīvā soda piemērošanas nosacījumiem»</li>
+    <li>ES tieši piemērojamie normatīvie akti un LR saistošie starptautiskie līgumi</li></ul>
+  </div>
+  <div class="card"><h3>Tiesību normu hierarhija</h3>
+    <p>Satversme → Likumi → Ministru kabineta noteikumi → Pašvaldību saistošie noteikumi. Varas iedalījums: Likumdevējs, Izpildvara, Tiesu vara.</p>
+  </div>
+  <div class="card"><div class="card-label">2. pants AAL</div><h3>Administratīvās atbildības sistēma</h3>
+    <p>Administratīvās atbildības sistēmu veido normatīvie akti, kuros noteikti administratīvie pārkāpumi, administratīvie sodi un administratīvo pārkāpumu process. AAL nosaka vispārīgos noteikumus, AP jēdzienu, sodu veidus un piemērošanas noteikumus, kompetentās iestādes un amatpersonas, AP procesa norisi iestādē un tiesā, kā arī starptautisko sadarbību.</p>
+    <div class="highlight"><strong>Svarīgi nejaukt:</strong> <em>administratīvā pārkāpuma process</em> (AAL) ≠ <em>administratīvais process</em> (Administratīvā procesa likums). Pirmais attiecas uz sodīšanu par pārkāpumiem, otrais — uz valsts/pašvaldības lēmumiem par privātpersonām.</div>
+  </div>
+  <div class="card"><h3>AAL mērķis</h3>
+    <p>Aizsargāt pastāvošo tiesisko iekārtu, tai skaitā sabiedrības tiesiskās intereses, noteikto pārvaldes kārtību, sabiedrisko kārtību, kā arī ievērojot personas pamattiesības, nodrošināt efektīvu administratīvā pārkāpuma procesu un panākt tiesisko attiecību taisnīgu noregulēšanu.</p>
+  </div>
+  <div class="card"><h3>Kriminālatbildība vs. administratīvā atbildība</h3>
+    <div class="two-col">
+      <div style="background:rgba(155,34,38,.05);padding:14px;border-radius:8px"><strong style="color:var(--red)">Kriminālatbildība</strong><p style="font-size:.88rem;margin-top:6px">Par sabiedriski bīstamāku uzvedību. Bargāks sods (līdz brīvības atņemšanai). Policija konstatē, izmeklē → Prokuratūra uztur apsūdzību → Tiesa pieņem spriedumu.</p></div>
+      <div style="background:rgba(45,106,79,.05);padding:14px;border-radius:8px"><strong style="color:var(--green)">Administratīvā atbildība</strong><p style="font-size:.88rem;margin-top:6px">Par sabiedriski mazāk bīstamu uzvedību. Galvenokārt naudas sods. Iestāde (Policija) konstatē, izmeklē, izskata un pieņem lēmumu par sodu. Pārsūdzību izskata iestāde, pēc tam Tiesa.</p></div>
+    </div>
+  </div>
+  <div class="card"><h3>Fiziskā persona un juridiskā persona</h3>
+    <p>Fiziskā persona — jebkurš cilvēks. Juridiskā persona — reģistrēta organizācija (SIA, AS u.c.). Privātpersona — fiziskā vai juridiskā persona privāttiesiskajās attiecībās. Publiska juridiskā persona — valsts vai pašvaldība, tās iestādes. Personu datu avoti: LR Uzņēmumu reģistrs, PMLP, Lursoft, Fizisko personu reģistrs (PDP).</p>
+  </div>
+</div>
+
+<!-- ===== 2. TĒMA ===== -->
+<div class="section" id="t2">
+  <div class="section-header"><div class="section-num">02</div><div class="section-title">Administratīvā pārkāpuma jēdziens, sastāvs un nošķiršana</div></div>
+  <div class="card"><div class="card-label">5. pants AAL</div><h3>Administratīvā pārkāpuma jēdziens</h3>
+    <p>Administratīvais pārkāpums ir personas <strong>prettiesiska, vainojama rīcība</strong> (darbība vai bezdarbība), par kuru likumā vai pašvaldību saistošajos noteikumos paredzēta administratīvā atbildība.</p>
+    <p>(2) Par AP <strong>nav atzīstama</strong> personas rīcība, kurai ir AP pazīmes, bet kura izdarīta vai pieļauta apstākļos, kas <strong>izslēdz administratīvo atbildību</strong>.</p>
+    <p>(3) Administratīvā atbildība iestājas, ja par šiem pārkāpumiem <strong>nav paredzēta kriminālatbildība</strong>.</p>
+  </div>
+  <div class="card"><h3>AP jēdziena struktūra</h3>
+    <div class="two-col">
+      <div style="background:rgba(26,42,94,.04);padding:14px;border-radius:8px"><strong style="color:var(--navy)">Realitātes fakts</strong><ul><li>Darbība / bezdarbība</li><li>Prettiesiskums</li><li>Vainojamība</li></ul></div>
+      <div style="background:rgba(212,160,23,.06);padding:14px;border-radius:8px"><strong style="color:var(--gold)">Tiesību norma</strong><ul><li>Tiesiskais sastāvs (aizliegtā rīcība)</li><li>Tiesiskās sekas (administratīvais sods)</li></ul></div>
+    </div>
+  </div>
+  <div class="card"><h3>Pārkāpuma sastāvs — 4 elementi</h3>
+    <ul><li><strong>Objekts</strong> — sabiedriskas attiecības, ko aizsargā tiesību norma (piem., ceļu satiksmes drošība, sabiedriskā kārtība)</li>
+    <li><strong>Objektīvā puse</strong> — prettiesiskā darbība/bezdarbība, sekas, cēloniskais sakars, vieta, laiks, veids</li>
+    <li><strong>Subjekts</strong> — fiziskā persona (no 14 gadiem) vai juridiskā persona</li>
+    <li><strong>Subjektīvā puse</strong> — vaina: <em>nodoms</em> (tiešs vai netiešs) vai <em>neuzmanība</em> (pašpaļāvība vai nevērība)</li></ul>
+  </div>
+  <div class="card"><div class="card-label">6.–12. pants AAL</div><h3>Atbildību izslēdzošie apstākļi</h3>
+    <ul><li>Nepieciešamā aizstāvēšanās</li><li>Galēja nepieciešamība</li><li>Prettiesiska rīkojuma izpilde</li><li>Attaisnojama nezināšana</li><li>Maznozīmīgums</li></ul>
+    <div class="highlight"><strong>Maznozīmīgums (12.p.):</strong> Ja pārkāpums ir maznozīmīgs, amatpersona var atbrīvot no administratīvās atbildības, izsakot mutvārdu aizrādījumu.</div>
+  </div>
+  <div class="card"><div class="card-label">6. pants AAL</div><h3>Vecums, ar kuru iestājas administratīvā atbildība</h3>
+    <p>(1) Pie administratīvās atbildības ir saucama fiziskā persona, kura līdz AP izdarīšanas brīdim sasniegusi <strong>14 gadu</strong> vecumu.</p>
+    <p>(2) Nepilngadīgajiem vecumā no <strong>14 līdz 18 gadiem</strong> par AP piemēro <strong>audzinoša rakstura piespiedu līdzekļus (ARPL)</strong>. Administratīvo sodu nepilngadīgajam piemēro tikai ja ARPL konkrētajā gadījumā <strong>nav lietderīga</strong>.</p>
+    <div class="highlight">
+      <strong>Nepilngadīgo īpatnības:</strong><br>
+      — Nepilngadīgajam piemēro <strong>50% no soda</strong> (ja sankcijā nepilngadīgais nav speciālais subjekts; APAS aprēķina automātiski)<br>
+      — Lēmums par sodu — <strong>pārstāvja klātbūtnē</strong>; jānorāda, kādēļ nav lietderīgi piemērot ARPL<br>
+      — Ja procesā iesaistīta nepilngadīga persona — lēmumu par sodu nepieņem pārkāpuma konstatēšanas vietā (AAL 129.p.), process iestādē<br>
+      — ARPL piemēro bērniem vecumā no <strong>11 līdz 18 gadiem</strong>; AP lietas izskata <strong>pašvaldības administratīvā komisija</strong>
+    </div>
+  </div>
+  <div class="card"><h3>Vainojamības koncepts</h3>
+    <p><strong>Objektīvais elements</strong> — persona nav jāsoda, ja darbība vai bezdarbība nav attiecināma uz konkrēto personu ("es neesmu vainīgs, ja es to neizdarīju").</p>
+    <p><strong>Subjektīvais elements</strong> — persona nav jāsoda, ja darbība vai bezdarbība ir attiecināma uz personu, bet personai nebija iespējams novērst pārkāpumu ("ja persona objektīvi nespēj novērst pārkāpumu, tad personu sodīt nedrīkst"). Juridiskai personai ievērojami stingrāk vērtējams vainojamības jautājums.</p>
+  </div>
+  <div class="card"><div class="card-label">10. pants AAL</div><h3>Administratīvo atbildību izslēdzošie apstākļi (pilns uzskaitījums)</h3>
+    <p>Atbildību izslēdz, kaut arī šajos apstākļos izdarītās darbības atbilst AP sastāva pazīmēm:</p>
+    <ul>
+      <li><strong>(1) Galējā nepieciešamība</strong> — stāvoklis, kurā persona rīkojas, lai novērstu kaitējumu, kas apdraud šo vai citu personu, valsts vai sabiedrības intereses, ja kaitējumu nav iespējams novērst ar citiem līdzekļiem un ja radītais kaitējums ir <strong>mazāks nekā novērstais</strong></li>
+      <li><strong>(2) Nepieciešamā aizstāvēšanās</strong> — personas rīcība, lai aizsargātu sevi vai citu personu no prettiesiska apdraudējuma, nodarot apdraudētājam kaitējumu. Robeža ir pārkāpta, ja rīcība ir acīmredzami <strong>nesamērīga</strong> ar apdraudējuma raksturu un bīstamību</li>
+      <li><strong>(3) Personas aizturēšana, radot kaitējumu</strong> — izslēdzošs apstāklis, kad aiztur personu, kura izdara vai ir izdarījusi AP vai noziedzīgu nodarījumu, un aizturēšanas rezultātā radītais kaitējums nav acīmredzami nesamērīgs</li>
+      <li><strong>(4) Attaisnojams profesionālais risks</strong> — profesionālās darbības veikšana, radot kaitējumu, ja darbība veikta sociāli derīga mērķa sasniegšanai, kuru <strong>nav iespējams sasniegt citādā veidā</strong>. Risks nav attaisnojams, ja saistīts ar personu dzīvības apdraudējumu vai ekoloģisku katastrofu draudiem</li>
+    </ul>
+  </div>
+  <div class="card"><div class="card-label">11. pants AAL</div><h3>Personas atbrīvošana no administratīvās atbildības</h3>
+    <p>(1) <strong>Maznozīmīgs pārkāpums</strong> — ja AP konkrētajos apstākļos nav radījis tādu apdraudējumu tiesiski aizsargātajām interesēm, lai par to piemērotu sodu, amatpersona <strong>var neuzsākt</strong> APP, bet ja tas ir uzsākts — var to <strong>izbeigt, nepiemērojot sodu</strong>. Šajā gadījumā izsaka personai <strong>mutvārdu aizrādījumu</strong>. Aizrādījums nerada tiesiskas sekas.</p>
+    <p>(2) Personu <strong>var atbrīvot</strong>, ja tā AP izdarījusi laikā, kad bija pakļauta <strong>cilvēku tirdzniecībai</strong> un tādēļ bija spiesta izdarīt AP.</p>
+    <p>(3) Personu <strong>atbrīvo</strong>, ja tā labprātīgi nodevusi nelielā apmērā esošās narkotiskās un psihotropās vielas vai labprātīgi vērsusies ārstniecības iestādē pēc medicīniskās palīdzības.</p>
+  </div>
+  <div class="card"><div class="card-label">89. pants AAL</div><h3>Pierādīšanas pienākums</h3>
+    <p>(1) Pierādīšanas pienākums APP ir <strong>amatpersonai</strong>.</p>
+    <p>(3) Pie atbildības saucamajai personai ir pienākums <strong>pašai norādīt</strong> uz savu alibi, kā arī uz administratīvo atbildību <strong>izslēdzošiem apstākļiem</strong>. Ja persona uz šādiem apstākļiem nav norādījusi, amatpersonai <strong>nav pienākuma pierādīt to neesību</strong>.</p>
+  </div>
+  <div class="card"><div class="card-label">VP pavēle Nr.3064</div><h3>Vadlīnijas — kad aizliegts izteikt aizrādījumu</h3>
+    <p>Pieņemt lēmumu par atteikumu uzsākt APP vai par uzsāktā procesa izbeigšanu, izsakot aizrādījumu, ir <strong>aizliegts</strong>, ja:</p>
+    <ul>
+      <li>16.1. persona pēdējā <strong>gada laikā</strong> jau ir saukta pie administratīvās atbildības par šāda rakstura pārkāpumu vai tai ir bijis izteikts aizrādījums</li>
+      <li>16.2. pārkāpums izdarīts alkohola reibumā, narkotisko, psihotropo, toksisko vai citu <strong>apreibinošo vielu</strong> ietekmē</li>
+      <li>16.3. pārkāpums vērsts <strong>pret nepilngadīgo</strong> personu</li>
+      <li>16.4. AP rezultātā nodarīts <strong>zaudējums dabas resursiem</strong></li>
+      <li>16.5. pārkāpums ir <strong>ilgstošs</strong> vai ir bijusi iespēja konstatētā pārkāpuma sekas novērst, bet tas netika izdarīts</li>
+    </ul>
+  </div>
+  <div class="card"><h3>Nošķiršana no noziedzīga nodarījuma</h3>
+    <p>Galvenais kritērijs — sabiedriskā bīstamība. Ja par rīcību paredzēta gan administratīvā, gan kriminālatbildība — piemēro kriminālatbildību. Pārkāpuma kvalifikācijā svarīgi izvērtēt: radīto kaitējuma apmēru, atkārtotību, subjekta nodomu.</p>
+  </div>
+</div>
+
+<!-- ===== 3. TĒMA ===== -->
+<div class="section" id="t3">
+  <div class="section-header"><div class="section-num">03</div><div class="section-title">Administratīvā soda mērķis un veidi</div></div>
+  <div class="card"><div class="card-label">13. pants AAL</div><h3>Administratīvā soda mērķis</h3>
+    <p>Administratīvais sods ir ietekmēšanas līdzeklis, kas tiek piemērots AP izdarījušajai personai, lai: aizsargātu sabiedrisko kārtību; atjaunotu taisnīgumu; sodītu par izdarīto pārkāpumu; atturētu pārkāpēju un citas personas no turpmākas AP izdarīšanas.</p>
+    <p><strong>Administratīvais sods</strong> = juridiskās atbildības līdzeklis, ko piemēro AP izdarījušai personai.</p>
+    <p>Juridiskās atbildības veidi: disciplinārā, administratīvā, kriminālā, civiltiesiskā.</p>
+  </div>
+  <div class="card"><h3>Soda veidi</h3>
+    <div class="card-grid">
+      <div style="background:var(--warm);padding:18px;border-radius:10px"><strong style="color:var(--red)">PAMATSODI</strong><ul><li><strong>Brīdinājums</strong> (15.p.)</li><li><strong>Naudas sods</strong> (16.p.)</li></ul></div>
+      <div style="background:rgba(45,106,79,.05);padding:18px;border-radius:10px"><strong style="color:var(--green)">PAPILDSODI</strong><ul><li><strong>Tiesību atņemšana</strong> (17.p.)</li><li><strong>Tiesību izmantošanas aizliegums</strong> (18.p.)</li></ul></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-label">15. pants AAL</div><h3>Brīdinājums</h3>
+    <p>Brīdinājums ir personas izdarītā AP nosodījums, ko izsaka <strong>rakstveidā</strong>. Brīdinājumu izpilda, to paziņojot personai (261.p.). Tas ir vieglākais soda veids.</p>
+  </div>
+  <div class="card"><div class="card-label">16. pants AAL</div><h3>Naudas sods</h3>
+    <p>Naudas sods ir noteikta naudas summa, kas administratīvi sodītajai personai jāmaksā par izdarīto AP. Apmēru izsaka <strong>naudas soda vienībās (NSV)</strong>. Nolēmumā norāda piemērotās NSV un naudas soda summu <em>euro</em>.</p>
+    <div class="highlight">
+      <strong>1 NSV = 5 EUR</strong><br>
+      Minimālais: <strong>2 NSV (10 EUR)</strong> — gan fiziskajām, gan juridiskajām personām<br>
+      Maksimālais fiziskajām: <strong>400 NSV (2000 EUR)</strong>; nozares likumos līdz <strong>100 NSV (500 EUR)</strong> pašv. SN<br>
+      Maksimālais juridiskajām: <strong>4000 NSV (20 000 EUR)</strong>; nozares likumos līdz <strong>300 NSV (1500 EUR)</strong> pašv. SN<br>
+      <strong>Izņēmums — starptautiskās un nacionālās sankciju joma (16.p.(4¹)):</strong> fiz. pers. līdz <strong>2000 NSV (10 000 EUR)</strong>, jur. pers. līdz <strong>6000 NSV (30 000 EUR)</strong><br>
+      <strong>Nepilngadīgajam (16.p.(8)):</strong> piemēro <strong>pusi (50%)</strong> no tā naudas soda, kas par tādos pašos apstākļos izdarītu AP būtu piemērojams pilngadīgai personai (APAS aprēķina automātiski). Neattiecas, ja nepilngadīgais ir speciālais subjekts (16.p.(9))
+    </div>
+  </div>
+  <div class="card"><div class="card-label">263. pants AAL</div><h3>Naudas soda brīvprātīga izpilde</h3>
+    <p>Naudas soda iekasēšanas izdevumus sedz persona, kas maksā sodu. Naudas sodus par likumos paredzētajiem AP ieskaita <strong>valsts budžetā</strong>. Naudas sodus par pašvaldību saistošajos noteikumos paredzētajiem AP ieskaita <strong>pašvaldību budžetos</strong>. Publisko tiesību juridiskās personas amatpersona tai piemēroto naudas sodu maksā <strong>no saviem līdzekļiem</strong>.</p>
+  </div>
+  <div class="card"><div class="card-label">17.–18. pants AAL</div><h3>Papildsodi</h3>
+    <p><strong>Tiesību atņemšana</strong> — uz noteiktu laiku atņem speciālās tiesības (piem., transportlīdzekļa vadīšanas tiesības). <strong>Tiesību izmantošanas aizliegums</strong> — aizliedz izmantot noteiktas tiesības (piem., ieroču glabāšanas/nēsāšanas tiesības). Papildsodus piemēro tikai kopā ar pamatsodu.</p>
+  </div>
+  <div class="card"><div class="card-label">265. pants AAL</div><h3>Naudas soda izpildes nodrošinājuma līdzeklis</h3>
+    <p>Ja ārvalstnieks nevar samaksāt naudas sodu uz vietas, piemēro nodrošinājuma līdzekli — <strong>transportlīdzekļa vadītāja apliecība tiek aizturēta</strong> līdz naudas soda nomaksai. Pēc naudas soda nomaksas vadītāja apliecību varēs saņemt norādītajā Valsts policijas iecirknī.</p>
+    <div class="highlight"><strong>Praktiski:</strong> APAS sistēmā — pievieno jaunu lēmumu «Lēmums par naudas soda izpildes nodrošinājuma līdzekļa piemērošanu». Aizturētos dokumentus vai reģistrācijas numura zīmi <strong>neizņem</strong> ar Izņemšanas protokolu un <strong>nevada</strong> APAS kā izņemto mantu.</div>
+  </div>
+  <div class="card"><div class="card-label">266. pants AAL</div><h3>Nolēmuma par sodu izpildes atlikšana vai naudas soda sadalīšana daļās</h3>
+    <p>(4) Sodītās personas rakstveida iesniegumu par sodu izpildes atlikšanu vai naudas soda sadalīšanu daļās iestāde izskata <strong>10 darbdienu</strong> laikā no lūguma saņemšanas dienas.</p>
+    <p>(5) Ja naudas soda izpilde ir sadalīta daļās un kārtējā daļa <strong>nav samaksāta</strong> noteiktajā termiņā, lēmumu par sadalīšanu daļās <strong>atceļ</strong>.</p>
+    <p>(6) Ja iestādē saņemts iesniegums par naudas soda izpildes atlikšanu, uz iesnieguma izskatīšanas laiku un līdz atliktā termiņa beigām <strong>ir apturēts</strong> naudas soda brīvprātīgas izpildes termiņa tecējums.</p>
+  </div>
+</div>
+
+<!-- ===== 4. TĒMA ===== -->
+<div class="section" id="t4">
+  <div class="section-header"><div class="section-num">04</div><div class="section-title">Personas administratīvā pārkāpuma procesā, to tiesības un pienākumi</div></div>
+  <div class="card"><div class="card-label">39. pants AAL</div><h3>Procesa dalībnieki</h3>
+    <p>APP piedalās šādas personas:</p>
+    <p><strong>1) Procesa dalībnieki:</strong></p>
+    <ul><li><strong>a) Pie atbildības saucamā persona</strong> — persona, pret kuru uzsākts APP</li>
+    <li><strong>b) Sodītā persona</strong> — persona, kurai piemērots sods</li>
+    <li><strong>c) Cietušais</strong> — persona, kurai ar AP nodarīts kaitējums</li>
+    <li><strong>d) Aizskartais mantas īpašnieks</strong> — persona, kuras mantu skar process</li>
+    <li><strong>e) Iestāde (tiesa)</strong> — kompetentā iestāde, kas veic procesu</li></ul>
+  </div>
+  <div class="card"><h3>Citi procesa dalībnieki</h3>
+    <ul><li><strong>Pārstāvis</strong> — pilnvarota persona (advokāts vai cita persona ar pilnvaru)</li>
+    <li><strong>Aizstāvis</strong> — nepilngadīgā vai rīcībnespējīgā tiesību aizsardzība (vecāks, aizbildnis)</li>
+    <li><strong>Liecinieks</strong> — persona, kurai zināmi apstākļi (pienākums liecināt patiesi)</li>
+    <li><strong>Eksperts</strong> — persona ar speciālām zināšanām (sniedz atzinumu)</li>
+    <li><strong>Specialists</strong> — konsultatīva palīdzība (nav atzinuma)</li>
+    <li><strong>Tulks</strong> — nodrošina tulkošanu</li></ul>
+  </div>
+  <div class="card"><div class="card-label">41. pants AAL</div><h3>Pie atbildības saucamās personas tiesības</h3>
+    <ul><li>Iepazīties ar AP lietas materiāliem, izdarīt no tiem izrakstus, norakstus un izgatavot kopijas</li>
+    <li>Piedalīties AP lietas izskatīšanā</li>
+    <li>Sniegt paskaidrojumus</li>
+    <li>Lietot valodu, kurā tā spēj sazināties, kā arī izmantot tulka palīdzību</li>
+    <li>Zināt, par kāda pārkāpuma izdarīšanu tā tiek saukta pie atbildības</li>
+    <li>Izteikt lūgumus</li>
+    <li>Iesniegt pierādījumus</li>
+    <li>Pārsūdzēt AP lietā pieņemto lēmumu</li></ul>
+  </div>
+  <div class="card"><h3>Pie atbildības saucamās personas pienākumi</h3>
+    <ul><li>Noteiktajā laikā ierasties amatpersonas, augstākas amatpersonas vai tiesas norādītajā vietā</li>
+    <li>Nekavēt un netraucēt APP norisi</li>
+    <li>Paziņot amatpersonai vai tiesai par dzīvesvietas, juridiskās adreses vai elektroniskā pasta adreses maiņu procesa laikā</li>
+    <li>Pārtraukt pārkāpumu, par kuru tā tiek saukta pie atbildības</li>
+    <li>Ievērot piemēroto procesuālo piespiedu līdzekli</li></ul>
+  </div>
+</div>
+
+<!-- ===== 5. TĒMA ===== -->
+<div class="section" id="t5">
+  <div class="section-header"><div class="section-num">05</div><div class="section-title">Procesuālie dokumenti un paziņošana</div></div>
+  <div class="card"><div class="card-label">77. pants AAL</div><h3>Lēmums — galvenais procesuālais dokuments</h3>
+    <p>Lēmumā norāda: 1) AP lietas numuru; 2) pieņemšanas laiku un vietu; 3) pieņēmēja vārdu, uzvārdu, iestādi, amatu; 4) ziņas par personu, kuru lēmums skar, un tās pārstāvi vai aizstāvi; 5) lēmuma pieņemšanas tiesisko pamatu; 6) nolēmumu; 7) informāciju par pārsūdzēšanu; 8) citas nepieciešamās ziņas. Vairākus lēmumus var apvienot vienā procesuālajā dokumentā.</p>
+  </div>
+  <div class="card"><h3>Lēmumu veidi APAS sistēmā</h3>
+    <ul><li>Atteikums uzsākt administratīvā pārkāpuma procesu</li>
+    <li>Par administratīvā pārkāpuma procesa uzsākšanu</li>
+    <li>Par administratīvā pārkāpuma procesa uzsākšanu un soda piemērošanu</li></ul>
+    <p>Administratīvā pārkāpuma lieta = elektroniska lieta APAS sistēmā.</p>
+  </div>
+  <div class="card"><div class="card-label">81. pants AAL</div><h3>Dokumentu paziņošana</h3>
+    <p>APP dokumentus paziņo saskaņā ar <strong>Paziņošanas likumu</strong>. Dokumentu paziņo <strong>nekavējoties, bet ne vēlāk kā 3 darba dienu laikā</strong> no dokumentu sagatavošanas dienas (ja likumā nav noteikts cits termiņš).</p>
+    <div class="highlight">
+      <strong>Paziņošanas veidi un termiņi:</strong><br>
+      <strong>Klātienē</strong> — uzskatāms par paziņotu izsniegšanas brīdī<br>
+      <strong>E-pasts / oficālā e-adrese</strong> — paziņots <strong>otrajā darbdienā</strong> pēc nosūtīšanas (+2 d.d.)<br>
+      <strong>Valsts informācijas sistēma</strong> — paziņots <strong>otrajā darbdienā</strong> pēc nosūtīšanas (+2 d.d.), šīs sistēmas izmantošana ir <strong>obligāta</strong> jomā, kurā izdarīts AP<br>
+      <strong>Vienkāršā pasta sūtījumā</strong> — paziņots <strong>astotajā dienā</strong> pēc nosūtīšanas (+8 d.)<br>
+      <strong>Ierakstīts pasta sūtījums</strong> — paziņots <strong>astotajā dienā</strong> pēc nosūtīšanas (+8 d.)
+    </div>
+  </div>
+  <div class="card"><div class="card-label">82. pants AAL</div><h3>Dokumentu glabāšana</h3>
+    <p>No APP uzsākšanas brīža visus ar procesu saistītos dokumentus glabā vienkopus AP lietā. Papīra formā esošu dokumentu, ja tas ir pārvērsts elektroniskā formā, glabā līdz galīgā nolēmuma spēkā stāšanās brīdim. Sodu izpildes stadijā — līdz nolēmuma par sodu izpildei vai tās izbeigšanai.</p>
+  </div>
+</div>
+
+<!-- ===== 6. TĒMA ===== -->
+<div class="section" id="t6">
+  <div class="section-header"><div class="section-num">06</div><div class="section-title">Procesuālie termiņi</div></div>
+  <div class="card"><div class="card-label">57. pants AAL</div><h3>Procesuālā termiņa noteikšana</h3>
+    <p>Procesuālās darbības izpilda likumā noteiktajos termiņos. Ja procesuālais termiņš nav noteikts likumā, to nosaka amatpersona, augstāka amatpersona vai tiesa. Noteiktā termiņa ilgumam jābūt tādam, lai procesuālo darbību varētu izpildīt.</p>
+  </div>
+  <div class="card"><div class="card-label">58. pants AAL</div><h3>Procesuālā termiņa sākums</h3>
+    <p>(1) Procesuālais termiņš, kas aprēķināms gados, mēnešos vai dienās, sākas <strong>nākamajā dienā</strong> pēc datuma vai notikuma, kurš nosaka tā sākumu.</p>
+    <p>(2) Procesuālais termiņš, kas aprēķināms stundās, sākas <strong>nākamajā stundā</strong> pēc notikuma, kurš nosaka tā sākumu.</p>
+  </div>
+  <div class="card"><div class="card-label">59. pants AAL</div><h3>Procesuālā termiņa izbeigšanās</h3>
+    <p>(1) Termiņam, kuru skaita mēnešos, pēdējā diena ir termiņa <strong>pēdējā mēneša attiecīgais datums</strong>. Ja nav attiecīgā datuma — mēneša pēdējā diena.</p>
+    <p>(2) Ja termiņa pēdējā diena ir sestdiena, svētdiena vai likumā noteikta svētku diena, termiņa pēdējā diena ir <strong>nākamā darbdiena</strong>.</p>
+    <p>(3) Termiņš, kas noteikts līdz konkrētam datumam, beidzas šajā datumā.</p>
+    <p>(4) Procesuālo darbību var izpildīt termiņa <strong>pēdējā dienā līdz pulksten 24.00</strong>. Ja dokuments nodots sakaru institūcijai (pastam) termiņa pēdējā dienā līdz 24.00, tas uzskatāms par nodotu termiņā. Ja darbība izpildāma iestādē vai tiesā, termiņš beidzas tajā stundā, kad iestāde vai tiesa <strong>beidz darbu</strong>.</p>
+  </div>
+  <div class="card"><h3>Visi galvenie termiņi APP</h3>
+    <ul>
+      <li><strong>3 d.d.</strong> — pieņemt lēmumu uzsākt/atteikt APP vai pārsūtīt materiālus pēc piekritības; ja nepieciešama ilgstoša ziņu pārbaude — <strong>1 mēnesis</strong></li>
+      <li><strong>5 d.</strong> — pavēste uz izskatīšanu pirms ir paziņots (e-adrese, e-pasts: +2 d.d.; pasts: +8 d.)</li>
+      <li><strong>7 d.</strong> — laikā lēmums AP lietā jāpaziņo dalībniekiem</li>
+      <li><strong>10 d.d.</strong> — lūgums atzīt par cietušo/aizskartā mantas īpašnieku jāizskata (+10 d.d. stājas spēkā vai līdz pārsūdzības izskatīšanai)</li>
+      <li><strong>15 d.</strong> — nosacīta daļēja atbrīvošana no naudas soda nomaksas — 50% naudas soda nomaksai</li>
+      <li><strong>10 d.d.</strong> — pārsūdzēšanas termiņš augstākai amatpersonai no lēmuma paziņošanas dienas (168.p.). Pēc paziņošanas pieskaitāms paziņošanas termiņš (e-adrese, e-pasts: +2 d.d.; pasts: +8 d.). Ja nav pārsūdzēts — lēmums stājas spēkā pēc pārsūdzēšanas termiņa beigām. Brīdinājums uzskatāms par izpildītu</li>
+      <li><strong>1 mēnesis</strong> — laikā jāpieņem lēmums AP lietā; var pagarināt līdz <strong>4 mēnešiem</strong>, ja ekspertīze — līdz <strong>6 mēnešiem</strong>. Termiņu aptur ja atteikts atzīt par cietušo — līdz šī lēmuma spēkā stāšanās</li>
+      <li><strong>1 mēnesis</strong> — laikā brīvprātīgi jāizpilda naudas sods (šajā termiņā var lūgt atlikt uz 1 m. / sadalīt līdz 6 m. periodā)</li>
+      <li><strong>3 d.d.</strong> — vēlākais pirms brīvprātīgas naudas soda izpildes termiņa — atgādinājums</li>
+      <li><strong>9 mēneši</strong> — no APP uzsākšanas nav pieņemts lēmums → jāizbeidz APP</li>
+      <li><strong>2 gadi</strong> — noilguma termiņš (1 g. no notikuma, ja ilgstošs — no pārtraukšanas dienas); atsevišķās jomās — <strong>3 gadi</strong> no izdarīšanas dienas</li>
+      <li><strong>5 gadi</strong> — noilgums lēmuma par sodu izpildei</li>
+    </ul>
+  </div>
+  <div class="card"><div class="card-label">60.–63. pants AAL</div><h3>Termiņa nokavējums, pagarināšana un atjaunošana</h3>
+    <p><strong>60.p. Nokavējuma sekas:</strong> Tiesības izpildīt procesuālās darbības zūd līdz ar termiņa izbeigšanos. Dokumentus, kas iesniegti pēc termiņa, <strong>neizskata</strong>.</p>
+    <p><strong>61.p. Apturēšana:</strong> Termiņa skaitījums apstājas brīdī, kad radies apstāklis, kas ir par pamatu termiņa apturēšanai (piem., AAL 133.p.4.d. — cietušā statusa piešķiršanas jautājums).</p>
+    <p><strong>62.p. Pagarināšana:</strong> Amatpersonas, augstākas amatpersonas vai tiesas noteikto termiņu var pagarināt pēc personas motivēta lūguma. Likumā noteiktais termiņš <strong>nav pagarināms</strong>. Var pagarināt arī atkārtoti.</p>
+    <p><strong>63.p. Atjaunošana:</strong> Nokavētu procesuālo termiņu var atjaunot, ja iemesls atzīts par attaisnojošu. Var atjaunot arī likumā noteikto termiņu. Neatjauno, ja nokavēts paša lietas dalībnieka vainas dēļ.</p>
+  </div>
+</div>
+
+<!-- ===== 7. TĒMA ===== -->
+<div class="section" id="t7">
+  <div class="section-header"><div class="section-num">07</div><div class="section-title">Procesuālās sankcijas</div></div>
+  <div class="card"><h3>Procesuālo sankciju veidi un piemērošana</h3>
+    <p>Procesuālās sankcijas ir piespiedu līdzekļi par <strong>procesuālo pienākumu nepildīšanu</strong> (nav sods par pārkāpumu!):</p>
+    <ul><li><strong>Naudas sods par procesuālā pienākuma nepildīšanu</strong> — par neierašanos, dokumentu neiesniegšanu, informācijas nesniegšanu (līdz 10 NSV / 50 EUR fiziskajai pers., līdz 50 NSV / 250 EUR juridiskajai pers.)</li>
+    <li><strong>Piespiedu nauda</strong> — periodisks naudas piedziņas līdzeklis par ilgstošu neizpildi</li>
+    <li><strong>Izraidīšana no sēdes zāles</strong> — par kārtības pārkāpšanu tiesas sēdē</li></ul>
+    <div class="highlight"><strong>Svarīgi:</strong> Procesuālās sankcijas <strong>nav administratīvais sods</strong>. Tās piemēro par procesuālo pienākumu pārkāpšanu, nevis par pašu administratīvo pārkāpumu. Tās var pārsūdzēt atsevišķi.</div>
+  </div>
+</div>
+
+<!-- ===== 8. TĒMA ===== -->
+<div class="section" id="t8">
+  <div class="section-header"><div class="section-num">08</div><div class="section-title">Procesuālie piespiedu līdzekļi</div></div>
+  <div class="card"><h3>Piespiedu līdzekļu veidi un piemērošana</h3>
+    <p>Procesuālos piespiedu līdzekļus piemēro, lai nodrošinātu APP norisi un pierādījumu iegūšanu:</p>
+    <ul><li><strong>Personas aizturēšana</strong> — īslaicīga brīvības ierobežošana, <strong>ne ilgāk kā 4 stundas</strong>. Aizturēšanas laiku skaita no <strong>faktiskās</strong> aizturēšanas brīža. Personai alkohola vai narkotisko vielu ietekmē — aizturēšanas laiku skaita no brīža, kad persona <strong>spēj adekvāti uztvert</strong> notiekošo. Pēc aizturēšanas nekavējoties informē personu par tās <strong>tiesībām</strong>.</li>
+    <li><strong>Aizturētās personas tiesības:</strong> 1) uzaicināt <strong>aizstāvi</strong>; 2) <strong>pieprasīt</strong> paziņot par aizturēšanu tuviniekam, mācību iestādei vai darba devējam (par nepilngadīgas personas aizturēšanu obligāti paziņo tās pārstāvim); 3) <strong>iepazīties</strong> ar aizturēšanas protokolu un saņemt informāciju par tiesībām un pienākumiem; 4) <strong>izteikt</strong> savu viedokli par aizturēšanas pamatotību</li>
+    <li><strong>Personas aplūkošana</strong> — ķermeņa un apģērba pārbaude (veic tā paša dzimuma persona, divu tā paša dzimuma liecinieku klātbūtnē)</li>
+    <li><strong>Mantu un dokumentu izņemšana</strong> — amatpersona izņem pārkāpuma priekšmetus, rīkus, dokumentus pierādīšanai</li>
+    <li><strong>Transportlīdzekļa aizturēšana</strong> — novietošana speciālā stāvvietā</li>
+    <li><strong>Aizliegums tuvoties noteiktai vietai vai personai</strong></li>
+    <li><strong>Medicīniskā pārbaude</strong> — alkohola, narkotisko, psihotropo vai citu apreibinošo vielu ietekmes konstatēšanai</li></ul>
+    <div class="highlight"><strong>Samērīguma princips:</strong> Piespiedu līdzekļus piemēro tikai tādā apjomā, kāds nepieciešams procesa mērķa sasniegšanai. Piemērot var tikai likumā paredzētos piespiedu līdzekļus.</div>
+  </div>
+</div>
+
+<!-- ===== 9. TĒMA ===== -->
+<div class="section" id="t9">
+  <div class="section-header"><div class="section-num">09</div><div class="section-title">Konfiskācija administratīvā pārkāpuma procesā</div></div>
+  <div class="card"><h3>Konfiskācijas būtība un veidi</h3>
+    <p>Konfiskācija ir piespiedu bezatlīdzības mantas atsavināšana valsts labā:</p>
+    <ul><li><strong>Pārkāpuma priekšmeta konfiskācija</strong> — lieta, ar kuru vai attiecībā uz kuru izdarīts pārkāpums (piem., nelikumīgi pārvadātā prece)</li>
+    <li><strong>Pārkāpuma izdarīšanas rīka konfiskācija</strong> — instruments, ierīce, ar ko veikts pārkāpums (piem., transportlīdzeklis, ar kuru pārvadāta kontrabanda)</li></ul>
+    <div class="highlight"><strong>Konfiskācija nav administratīvais sods</strong> — tā ir tiesisko seku līdzeklis, ko piemēro neatkarīgi no soda. Konfiskāciju var piemērot arī trešajai personai, ja tā <strong>zinājusi vai tai vajadzēja zināt</strong> par mantas prettiesisku izmantošanu. Konfiskāciju var piemērot arī naudas vērtībā (ja lieta nav atrodama).</div>
+  </div>
+</div>
+
+<!-- ===== 10. TĒMA ===== -->
+<div class="section" id="t10">
+  <div class="section-header"><div class="section-num">10</div><div class="section-title">Pierādījumi administratīvā pārkāpuma procesā</div></div>
+  <div class="card"><div class="card-label">88. pants AAL</div><h3>Fakta legālā prezumpcija</h3>
+    <p>Bez papildu procesuālo darbību veikšanas par pierādītiem ir uzskatāmi šādi apstākļi, ja vien APP netiek pierādīts pretējais:</p>
+    <ul><li>1) Vispārzināmi fakti</li>
+    <li>2) Ar spēkā stājušos tiesas nolēmumu (kriminālprocesā — arī ar prokurora priekšrakstu par sodu) konstatēti fakti</li>
+    <li>3) Ar spēkā stājušos nolēmumu par personas saukšanu pie administratīvās atbildības konstatēti fakti</li>
+    <li>4) Fakts, ka persona <strong>zina vai tai vajadzēja zināt</strong> savus normatīvajos aktos paredzētos pienākumus</li>
+    <li>5) Fakts, ka persona <strong>zina vai tai vajadzēja zināt</strong> savus profesionālos un amata pienākumus</li>
+    <li>6) Mūsdienu zinātnē, medicīnā, tehnikā, mākslā vai amatniecībā <strong>vispārpieņemtu izpētes metožu pareizība</strong></li></ul>
+  </div>
+  <div class="card"><h3>Pierādīšanas līdzekļi</h3>
+    <ul><li>Procesuālo darbību protokoli</li><li>Dokumenti un lietas materiāli</li><li>Liecinājumi (aptaujas, pratināšanas protokoli)</li><li>Ekspertu atzinumi</li><li>Lietiskās mantas</li><li>Audio, video ieraksti, fotogrāfijas</li><li>Elektroniskā informācija (dati no datorsistēmām, reģistriem)</li></ul>
+    <div class="highlight"><strong>Pierādījumu pieļaujamība:</strong> Pierādījumus iegūst likumā noteiktajā kārtībā. Nelikumīgi iegūtus pierādījumus neizmanto. Pierādīšanas pienākums gulstas uz iestādi (amatpersonu), kas veic APP.</div>
+  </div>
+</div>
+
+<!-- ===== 11. TĒMA ===== -->
+<div class="section" id="t11">
+  <div class="section-header"><div class="section-num">11</div><div class="section-title">Izmeklēšanas darbības APP</div></div>
+  <div class="card"><div class="card-label">104. pants AAL</div><h3>Izmeklēšanas darbību veidi</h3>
+    <ul><li><strong>1) Aptauja</strong> — personu izjautāšana par lietas apstākļiem (pie atbildības saucamā, cietušais, liecinieks, speciālists)</li>
+    <li><strong>2) Pratināšana</strong> — detalizēta iztaujāšana tiesā (stingrāka procedūra)</li>
+    <li><strong>3) Aplūkošana</strong> — mantu, dokumentu, vietu vizuālā pārbaude</li>
+    <li><strong>4) Apskate</strong> — notikuma vietas vai priekšmetu izpēte (ar protokolu)</li>
+    <li><strong>5) Mantu un dokumentu izņemšana</strong> — ar protokolu, ar liecinieku klātbūtni</li>
+    <li><strong>6) Datu iegūšana no elektronisko sakaru komersanta</strong></li>
+    <li><strong>7) Apreibinošo vielu lietošanas pārbaude</strong> — alkometrs, narkotesters, medicīniskā ekspertīze</li>
+    <li><strong>8) Ekspertīze</strong> — speciālistu veikta izpēte ar atzinumu</li></ul>
+  </div>
+  <div class="card"><h3>Procesuālie noteikumi izmeklēšanai</h3>
+    <p>Katrai darbībai ir noteikta veikšanas kārtība, personu tiesību garantijas un dokumentēšanas prasības. Par katru darbību sastāda protokolu vai fiksē informāciju E-Lietā (APAS sistēmā). Aptaujā personai ir tiesības neliecināt pret sevi un tuviniekiem.</p>
+  </div>
+</div>
+
+<!-- ===== 12. TĒMA ===== -->
+<div class="section" id="t12">
+  <div class="section-header"><div class="section-num">12</div><div class="section-title">Administratīvā pārkāpuma process iestādē</div></div>
+  <div class="card"><h3>Kompetentās iestādes un amatpersonas</h3>
+    <ul><li><strong>Valsts policija</strong> — plašākā kompetence, piedalās gandrīz visu AP kategoriju izmeklēšanā</li>
+    <li><strong>Pašvaldības policija</strong> — pašvaldību saistošo noteikumu pārkāpumi</li>
+    <li><strong>Valsts ieņēmumu dienests (VID)</strong> — nodokļu, muitas, akcīzes pārkāpumi</li>
+    <li><strong>CSDD</strong> — ceļu satiksmes jomā</li>
+    <li><strong>PTAC</strong> — patērētāju tiesību aizsardzība</li>
+    <li><strong>VVD</strong> — vides aizsardzība</li>
+    <li><strong>PVD</strong> — pārtikas un veterinārais dienests</li>
+    <li><strong>Citas valsts iestādes</strong> — katrai noteikta kompetence nozaru likumos</li></ul>
+    <div class="highlight"><strong>Kompetences nodalīšana:</strong> AAL — amatpersona veic AP procesu līdz lietas izskatīšanai, bet izskata. LAPK — VP kompetence par visiem pārkāpumiem. Tagad — APP par katru savs process, vienlaicīgi vairāki pārkāpumi — katram savs process.</div>
+  </div>
+</div>
+
+<!-- ===== 13.–14. TĒMA ===== -->
+<div class="section" id="t13">
+  <div class="section-header"><div class="section-num">13</div><div class="section-title">AP lietas sagatavošana izskatīšanai</div></div>
+  <div class="card"><div class="card-label">125. pants AAL</div><h3>Amatpersonas darbības, sagatavojot AP lietu izskatīšanai</h3>
+    <p>Sagatavojot AP lietu izskatīšanai, amatpersona veic šādas darbības:</p>
+    <ul>
+      <li>1) izlemj, vai AP lietas izskatīšana ir <strong>tās kompetencē</strong></li>
+      <li>1¹) izlemj, vai AP lieta tiks izskatīta <strong>atklātā vai slēgtā procesā</strong></li>
+      <li>2) veic <strong>izmeklēšanas darbības</strong></li>
+      <li>3) piemēro <strong>procesuālos piespiedu līdzekļus</strong> (administratīvā aizturēšana; atstādināšana no TL un kuģu vadīšanas un gaisa kuģu pilotēšanas; personai piešķirto tiesību izmantošanas apturēšana)</li>
+      <li>4) izlemj jautājumu par <strong>cietušo un aizskarto mantas īpašnieku</strong></li>
+      <li>5) izlemj procesā iesaistīto personu <strong>lūgumus</strong></li>
+      <li>6) izlemj jautājumu par AP lietas <strong>izskatīšanas laiku un vietu</strong></li>
+      <li>7) veic citas nepieciešamās darbības</li>
+    </ul>
+    <div class="highlight"><strong>Dalītā kompetence:</strong> procesu veic abas amatpersonas — tā, kura <strong>uzsāka</strong> AP, un tā, kura <strong>izskatīs</strong> lietu. Kompetence noteikta nozares likumā.</div>
+  </div>
+  <div class="card"><h3>Kompetences pārbaude — 3 jautājumi</h3>
+    <ul>
+      <li><strong>1) Vai lieta ir izskatāma AP procesā?</strong> — AAL 5.p. kriminālprocesa prioritātes princips</li>
+      <li><strong>2) Vai manas iestādes kompetencē ir pārkāpuma izskatīšana?</strong> — kompetence noteikta nozares likumā</li>
+      <li><strong>3) Vai lietas izskatīšana ir manā kompetencē?</strong> — vai iestāde nav noteikusi kompetenču sadalījumu lietu izskatīšanā</li>
+    </ul>
+  </div>
+  <div class="card"><div class="card-label">126. pants AAL</div><h3>Lēmums par cietušā statusa piešķiršanu</h3>
+    <p>(1) Lēmumu par cietušā statusa piešķiršanu pieņem uz personas <strong>lūguma pamata</strong>. Amatpersona vai augstāka amatpersona <strong>informē</strong> personu par tās tiesībām izteikt šādu lūgumu.</p>
+    <p>(2) Lūgumu atzīt personu par cietušo var izteikt <strong>mutvārdos vai rakstveidā</strong>. Mutvārdu lūgumu amatpersona noformē <strong>rakstveidā</strong>, un persona to paraksta. Informēt var arī mutiski (nav jābūt «jāmeklē» cietušajam).</p>
+    <p>(3) Amatpersona atzīst personu par cietušo, pieņemot attiecīgu lēmumu <strong>10 darbdienu laikā</strong> no lūguma saņemšanas dienas.</p>
+    <p>(4) Lūgumu atzīt <strong>nepilngadīgu</strong> personu par cietušo iesniedz nepilngadīgā <strong>pārstāvis</strong>.</p>
+    <p>(5) Lūgumu var iesniegt <strong>līdz AP lietas izskatīšanas pabeigšanai</strong> iestādē.</p>
+    <div class="highlight"><strong>Cietušā statusu piešķir, ja:</strong> personai ar AP ir nodarīts <strong>zaudējums</strong> vai nemantisks <strong>kaitējums</strong>, un starp zaudējumu (kaitējumu) un pārkāpumu ir <strong>cēloņsakarība</strong>. Lēmums par piešķiršanu <strong>nav pārsūdzams</strong>; pārsūdzams tikai lēmums par <strong>atteikumu</strong> piešķirt.</div>
+  </div>
+  <div class="card"><div class="card-label">127. pants AAL</div><h3>Atteikums piešķirt cietušā statusu</h3>
+    <p>(1) Lēmumu par atteikumu pieņem <strong>10 darbdienu</strong> laikā no lūguma saņemšanas dienas. Lēmumu paziņo personai.</p>
+    <p>(2) Lēmumu par atteikumu persona var pārsūdzēt augstākai amatpersonai <strong>10 darbdienu</strong> laikā no lēmuma paziņošanas dienas. Ja augstākas amatpersonas nav — rajona (pilsētas) tiesā. Sūdzību iesniedz amatpersonai. Augstāka amatpersona lēmumu pieņem rakstveida procesā <strong>10 darbdienu</strong> laikā no sūdzības saņemšanas dienas.</p>
+    <p>(3) Augstākas amatpersonas lēmumu par atteikumu atzīt personu par cietušo persona var pārsūdzēt rajona (pilsētas) tiesā <strong>10 darbdienu</strong> laikā. Rajona (pilsētas) tiesas lēmums <strong>nav pārsūdzams</strong>.</p>
+    <div class="highlight"><strong>Kopējais termiņš</strong> cietušā statusa jautājuma risināšanai var būt <strong>48–77 dienas</strong> (atsaka → pārsūdz → izskata → pārsūdz → izskata + paziņošanas termiņi).</div>
+  </div>
+  <div class="card"><div class="card-label">128. pants AAL</div><h3>Lēmums par aizskartā mantas īpašnieka statusa piešķiršanu</h3>
+    <p>Lēmumu par aizskartā mantas īpašnieka statusa piešķiršanu personai pieņem šā likuma <strong>126. un 127. pantā</strong> noteiktajā kārtībā — tāda pati kārtība kā lēmumam par cietušā statusa piešķiršanu.</p>
+  </div>
+  <div class="card"><div class="card-label">129. pants AAL</div><h3>Administratīvā pārkāpuma lietas izskatīšanas vieta</h3>
+    <p>(1) Ja AP lietu izskata un lēmumu pieņem <strong>tūlīt pēc pārkāpuma konstatēšanas</strong>, lietu izskata <strong>pārkāpuma konstatēšanas vietā</strong>.</p>
+    <p>(2) AP lietu <strong>neizskata pārkāpuma konstatēšanas vietā</strong>, ja:</p>
+    <ul>
+      <li>1) AP lietā ir iesaistīta <strong>nepilngadīga</strong> persona</li>
+      <li>2) AP lietas izskatīšana pārkāpuma konstatēšanas vietā <strong>nav iespējama</strong> vai ir būtiski apgrūtināta</li>
+    </ul>
+    <p>(3) Ja AP lietu neizskata konstatēšanas vietā, to izskata <strong>iestādē</strong>. Ja iestādei ir vairākas teritoriālās struktūrvienības — tajā, kuras darbības teritorijā ir pārkāpuma konstatēšanas vieta.</p>
+    <p>(4) Pēc cietušā vai pie atbildības saucamās personas <strong>motivēta lūguma</strong> AP lietu var izskatīt tajā iestādes teritoriālajā struktūrvienībā, kuras darbības teritorijā ir cietušā vai pie atbildības saucamās personas <strong>deklarētā dzīvesvieta vai juridiskā adrese</strong>.</p>
+  </div>
+  <div class="card"><div class="card-label">131. pants AAL</div><h3>Paziņošana par AP lietas izskatīšanu</h3>
+    <p>Ja AP lietu neizskata tūlīt pēc pārkāpuma konstatēšanas, procesa dalībniekiem un citām personām, kuras ir uzaicināmas uz AP lietas izskatīšanu, informāciju par izskatīšanas laiku un vietu paziņo tādā veidā, lai informācija ir <strong>uzskatāma par paziņotu vismaz 5 dienas pirms</strong> AP lietas izskatīšanas.</p>
+    <div class="highlight"><strong>APAS — pavēste:</strong> Ja šodien APASā veidoju «paziņojums par AP lietas izskatīšanu» — norādiet datumu, uz kuru aicināsiet uz izskatīšanu, izmantojot kuru paziņošanas kanālu, un norādot kurā datumā pavēste būs paziņota.</div>
+  </div>
+  <div class="card"><h3>Lēmuma veids APAS atkarībā no izskatīšanas vietas</h3>
+    <p>APAS sistēmā izvēlas lēmuma tipu atkarībā no tā, kur lietu izskata:</p>
+    <ul>
+      <li><strong>Pārkāpuma konstatēšanas vietā</strong> → «Par administratīvā pārkāpuma procesa uzsākšanu un soda piemērošanu»</li>
+      <li><strong>Iestādē</strong> → vispirms «Par administratīvā pārkāpuma procesa uzsākšanu», pēc tam atsevišķs lēmums par sodu vai izbeigšanu</li>
+    </ul>
+  </div>
+</div>
+
+<div class="section" id="t14">
+  <div class="section-header"><div class="section-num">14</div><div class="section-title">AP lietas izskatīšana</div></div>
+  <div class="card"><h3>Izskatīšanas kārtība</h3>
+    <ul><li><strong>Rakstveida procesā</strong> — bez mutvārdu uzklausīšanas (vienkāršākās lietas)</li>
+    <li><strong>Mutvārdu procesā</strong> — ar personu klātbūtni, pierādījumu pārbaudi</li>
+    <li><strong>Personas prombūtnē</strong> — ja persona pienācīgi paziņota un neieradās bez attaisnojoša iemesla</li></ul>
+    <p>Izskatīšanā noskaidro: vai pārkāpums izdarīts → kas to izdarījis → vai persona vainojama → vai ir atbildību mīkstinoši/pastiprinoši apstākļi → kādu sodu piemērot → vai piemērot konfiskāciju.</p>
+  </div>
+  <div class="card"><div class="card-label">133. pants AAL</div><h3>Lēmuma pieņemšanas termiņš</h3>
+    <p>(1) Administratīvā pārkāpuma lietu izskata un lēmumu pieņem <strong>viena mēneša</strong> laikā no dienas, kad pieņemts lēmums par APP uzsākšanu.</p>
+    <p>(2) Šo termiņu var pagarināt līdz <strong>četriem mēnešiem</strong>.</p>
+    <p>(3) Ja ir nepieciešams veikt ekspertīzi — lietu izskata un lēmumu pieņem <strong>sešu mēnešu</strong> laikā.</p>
+    <p>(4) Lietas izskatīšanas un lēmuma pieņemšanas termiņa skaitījumu <strong>aptur</strong> līdz brīdim, kad ir izlemts jautājums par cietušā statusa piešķiršanu, ja lietā pieņemts lēmums par <strong>atteikumu piešķirt cietušā statusu</strong>.</p>
+  </div>
+  <div class="card"><div class="card-label">134. pants AAL</div><h3>AP lietas izskatīšanas atlikšana</h3>
+    <p>Amatpersona var <strong>atlikt</strong> AP lietas izskatīšanu, ja:</p>
+    <ul><li>1) tā atzīst, ka izskatīt lietu <strong>nav iespējams</strong> tāpēc, ka nav ieradies kāds no procesa dalībniekiem, liecinieks, eksperts vai tulks</li>
+    <li>2) tās izskatīšanai ir nepieciešams iegūt <strong>papildu ziņas</strong></li></ul>
+  </div>
+</div>
+
+<!-- ===== 15–16. TĒMA ===== -->
+<div class="section" id="t15">
+  <div class="section-header"><div class="section-num">15–16</div><div class="section-title">Lēmums administratīvā pārkāpuma lietā</div></div>
+  <div class="card"><div class="card-label">151. pants AAL</div><h3>Lēmuma veidi</h3>
+    <div class="two-col">
+      <div style="background:rgba(155,34,38,.05);padding:14px;border-radius:8px"><strong style="color:var(--red)">1) Lēmums par soda piemērošanu</strong><p style="font-size:.88rem;margin-top:6px">Konstatēts pārkāpums, noteikts pamatsods un/vai papildsods, iespējama konfiskācija</p></div>
+      <div style="background:rgba(45,106,79,.05);padding:14px;border-radius:8px"><strong style="color:var(--green)">2) Lēmums par procesa izbeigšanu</strong><p style="font-size:.88rem;margin-top:6px">Pārkāpums nav konstatēts, iestājies noilgums, persona mirusi, vai cits likumā noteikts pamats</p></div>
+    </div>
+  </div>
+  <div class="card"><h3>Soda individualizācija — vērtēšanas kritēriji (VP pavēle Nr.3064)</h3>
+    <p>Piemērojot administratīvos sodus, iestādes rīcības brīvības ietvaros izmantojami šādi vērtēšanas kritēriji:</p>
+    <ul>
+      <li>13.1. izdarītā <strong>pārkāpuma raksturs</strong> — tajā skaitā laiks, cik ilgi turpinās bezdarbība vai darbība, kura veido AP sastāvu, pārkāpuma ietekme uz valsts pārvaldes kārtību un sabiedrības interesēm</li>
+      <li>13.2. <strong>pārkāpēja personība</strong> (juridiskajai personai — reputācija) — tajā skaitā mantiskais stāvoklis, paskaidrojumi par AP izdarīšanas apstākļiem, vai pārkāpējs jau iepriekš ir sodīts par līdzīga rakstura pārkāpumu izdarīšanu</li>
+      <li>13.3. pārkāpēja veiktās darbības, lai <strong>novērstu</strong> izdarītā AP kaitīgās sekas, kā arī novērstu līdzīgu AP atkārtošanos</li>
+      <li>13.4. <strong>atbildību mīkstinošie un pastiprinošie</strong> apstākļi</li>
+    </ul>
+  </div>
+  <div class="card"><div class="card-label">14. punkts VP pavēle Nr.3064</div><h3>Soda samērīgums un lietderība</h3>
+    <p>Nosakot sodu, papildus vērtē tā <strong>samērīgumu</strong> un <strong>lietderību</strong>. Samērīguma un lietderības apsvērumu izvērtēšana ietver:</p>
+    <ul>
+      <li>14.1. administratīvā soda piemērošanas <strong>nepieciešamību</strong>, lai sasniegtu tiesisku (leģitīmu) mērķi</li>
+      <li>14.2. administratīvā soda piemērošanas <strong>piemērotību</strong> attiecīgā mērķa sasniegšanai</li>
+      <li>14.3. administratīvā soda piemērošanas <strong>vajadzību</strong>, izvērtējot, vai šo mērķi nav iespējams sasniegt ar līdzekļiem, kuri mazāk ierobežo pārkāpēja tiesības vai tiesiskās intereses</li>
+      <li>14.4. administratīvā soda piemērošanas <strong>atbilstību</strong> (samērīgumu), salīdzinot privātpersonas tiesību aizskārumu un sabiedrības interešu ieguvumu</li>
+    </ul>
+    <div class="highlight"><strong>Lietderības apsvērumu izvērtējumu atspoguļo lēmumā.</strong></div>
+  </div>
+  <div class="card"><div class="card-label">152. pants AAL</div><h3>Lemšana par ARPL vai soda piemērošanu nepilngadīgajam</h3>
+    <p>(1) Ja AP izdarījis <strong>nepilngadīgais</strong>, amatpersona izvērtē jautājumu par AP lietas nosūtīšanu pašvaldības <strong>administratīvajai komisijai</strong> audzinoša rakstura piespiedu līdzekļu piemērošanai. Šajā gadījumā amatpersona pieņem <strong>lēmumu par personas atzīšanu par vainīgu AP izdarīšanā</strong>, nepiemērojot administratīvo sodu.</p>
+    <p>(2) Ja ARPL piemērošana nepilngadīgajam konkrētajā gadījumā <strong>nav lietderīga</strong>, amatpersona lemj par administratīvā <strong>soda piemērošanu</strong>.</p>
+    <p>Lai nepilngadīgo sodītu vispārējā kārtībā — APAS: vispirms «Par administratīvā pārkāpuma procesa uzsākšanu», tad «Par soda piemērošanu».</p>
+  </div>
+  <div class="card"><h3>Audzinoša rakstura piespiedu līdzekļu (ARPL) veidi</h3>
+    <p>ARPL piemēro <strong>pašvaldības administratīvā komisija vai tiesa</strong>:</p>
+    <ul>
+      <li>1. <strong>Brīdinājums</strong> — nepilngadīgajam norāda par viņa pārkāpumu, nākamajā reizē var tikt piemērots bargāks sods</li>
+      <li>2. <strong>Atvainošanās</strong> — pēc pārinodarījuma nepilngadīgais var lūgt piedošanu cietušajai personai, ja tā ir devusi piekrišanu</li>
+      <li>3. <strong>Nodošana galvojumā</strong> — vecāki vai aizbildņi uzņemas atbildību, lai novērstu nepilngadīgā atkārtotus pārkāpumus, un galvo par viņu</li>
+      <li>4. <strong>Kaitējuma novēršana</strong> — nepilngadīgajam ar savu darbu jānovērš kaitējums, ja tas ir iespējams</li>
+      <li>5. <strong>Uzvedības ierobežojumi</strong> — aizliegums apmeklēt noteiktas vietas vai satikties ar noteiktām personām, noteiktā laikā jāatrodas mājās, regulāri jāierodas policijā, jāpiedalās noteiktās programmās, jāapmeklē skola, jāierodas uz konsultācijām pie speciālista</li>
+      <li>6. <strong>Sabiedriskais darbs</strong> — sabiedrībai nozīmīga darba veikšana 10–40 stundas</li>
+      <li>7. <strong>Ievietošana speciālās izglītības iestādē</strong> — iestāde, kurā strādā speciālisti, kas palīdz nepilngadīgajam mainīt savu uzvedību</li>
+    </ul>
+  </div>
+  <div class="card"><div class="card-label">154. pants AAL</div><h3>Nosacīta daļēja atbrīvošana no naudas soda samaksas</h3>
+    <p>(1) Lai veicinātu amatpersonu un pie atbildības saucamo personu <strong>savstarpējo sadarbību</strong> un brīvprātīgu naudas soda izpildi, amatpersona, izskatot AP lietu, <strong>ir tiesīga</strong> lemt par personas nosacītu daļēju atbrīvošanu no naudas soda samaksas.</p>
+    <p>(2) Personu var nosacīti daļēji atbrīvot no naudas soda samaksas, ievērojot šādus <strong>priekšnoteikumus</strong>:</p>
+    <ul>
+      <li>1) persona ir <strong>atzinusi</strong> savu vainu un <strong>piekrīt</strong> lēmumam par naudas soda uzlikšanu</li>
+      <li>2) <strong>nav</strong> konstatēti apstākļi, kas <strong>pastiprina</strong> personas atbildību par AP</li>
+      <li>3) AP lietā <strong>nav cietušā</strong></li>
+      <li>4) persona <strong>gada laikā nav</strong> bijusi nosacīti daļēji <strong>atbrīvota</strong> no naudas soda samaksas</li>
+      <li>5) AP lieta netiek izskatīta bez tās personas klātbūtnes (izskata <strong>klātienē</strong>)</li>
+    </ul>
+    <p>(3) Nosacītu daļēju atbrīvošanu <strong>nepiemēro</strong>, ja, izvērtējusi AP izdarīšanas apstākļus, pārkāpuma raksturu, pārkāpēja personību un citus apstākļus, amatpersona atzīst, ka nosacīta daļēja atbrīvošana nav piemērota taisnīga <strong>soda mērķa sasniegšanai</strong>.</p>
+    <p>(4) Amatpersona <strong>informē</strong> administratīvi sodīto personu par tās pienākumu <strong>15 dienu</strong> laikā <strong>samaksāt</strong> lēmumā par administratīvā soda piemērošanu noteikto naudas sodu <strong>50 procentu</strong> apmērā. Ja persona izpilda šo nosacījumu, tā tiek atbrīvota no pārējās naudas soda daļas samaksas. Ja nosacījums <strong>netiek izpildīts</strong>, piemērotais naudas sods samaksājams <strong>pilnā apmērā</strong>.</p>
+    <p>(5) Lēmums par nosacītu daļēju atbrīvošanu <strong>zaudē spēku</strong>, ja administratīvi sodītā persona <strong>pārsūdz</strong> lēmumu par naudas soda uzlikšanu.</p>
+    <div class="highlight"><strong>VP pavēle Nr.3064 — kad nepiemēro -50%:</strong><br>
+      24.6. no AP izdarīšanas apstākļiem, pārkāpuma būtības vai pārkāpēja personības vērtējuma, vai ja no citiem lietā nozīmīgiem apsvērumiem izriet, ka nav piemērota taisnīga sodošā mērķa sasniegšanai;<br>
+      24.7. ja pie administratīvās atbildības sauktajai personai objektīvi <strong>bija iespēja novērst</strong> pārkāpuma kaitīgās sekas, bet AP lietas izskatīšanas laikā tiek konstatēts, ka persona <strong>to nav izdarījusi</strong>.<br>
+      25. Nosacīta daļēja atbrīvošana citas AP lietas ietvaros piemērotos sodus <strong>neietekmē</strong>.<br>
+      26. Amatpersonai ir <strong>pienākums izskaidrot</strong> pie atbildības saucamajai personai nosacītas daļējas atbrīvošanas no naudas soda samaksas <strong>tiesiskās sekas</strong>.</div>
+  </div>
+  <div class="card"><div class="card-label">155. pants AAL</div><h3>Rīcība ar izņemtajām mantām un dokumentiem</h3>
+    <p>Lēmumā par soda piemērošanu vai procesa izbeigšanu amatpersona norāda arī rīcību ar izņemtajām mantām un dokumentiem. Konfiscēto mantu, kas sakarā ar AP <strong>nav atstājama personas īpašumā</strong>, nodod institūcijai, kura rīkojas ar valstij piekritīgu mantu; ja tai nav vērtības — iznīcina. Konfiscētās lietas, kuru izcelsme vai piederība konkrētajā lietā <strong>nav noskaidrota</strong>, arī nodod institūcijai.</p>
+    <p>Ja izņemtā manta nav konfiscējama, taču <strong>ir realizēta vai iznīcināta</strong>, tās īpašniekam ir tiesības saņemt atlīdzinājumu.</p>
+  </div>
+  <div class="card"><div class="card-label">157. pants AAL</div><h3>AP lietā pieņemtā lēmuma paziņošana</h3>
+    <p>(1) Ja AP lietu izskata <strong>tūlīt pēc pārkāpuma konstatēšanas</strong>, pieņemto lēmumu paziņo uzreiz pēc AP lietas izskatīšanas.</p>
+    <p>(2) Ja AP lietu neizskata tūlīt pēc pārkāpuma konstatēšanas, lēmumu paziņo pēc iespējas ātrāk, bet ne vēlāk kā <strong>septiņu darbdienu</strong> laikā no AP lietas izskatīšanas dienas.</p>
+    <p>(3) AP lietā pieņemto lēmumu paziņo <strong>pie atbildības saucamajai personai, cietušajam</strong>, kā arī <strong>aizskartajam mantas īpašniekam</strong>. Ja lēmums pieņemts attiecībā uz nepilngadīgu personu, lēmumu paziņo arī <strong>nepilngadīgā pārstāvim</strong>.</p>
+  </div>
+  <div class="card"><div class="card-label">159. pants AAL</div><h3>AP lietā pieņemtā lēmuma stāšanās spēkā</h3>
+    <p>(1) AP lietā pieņemtais lēmums stājas spēkā ar brīdi, kad beidzas termiņš tā <strong>pārsūdzēšanai</strong> un tas nav pārsūdzēts, — ar brīdi, kad sūdzība ir <strong>noraidīta</strong>.</p>
+    <p>(2) <strong>Prokurora protests</strong> aptur lēmuma izpildi.</p>
+    <p>(3) Ja AP lietā pieņemtais lēmums ir pārsūdzēts <strong>daļā par rīcību ar mantu</strong>, pārsūdzētajā daļā lēmums stājas spēkā ar brīdi, kad sūdzība ir noraidīta, bet daļā, kas nav pārsūdzēta — ar brīdi, kad beidzas termiņš lēmuma pārsūdzēšanai.</p>
+  </div>
+  <div class="card"><h3>Lēmuma saturs (struktūra)</h3>
+    <ul><li><strong>Ievaddaļa</strong> — personas dati, lietas Nr., amatpersona, datums, vieta</li>
+    <li><strong>Konstatējošā daļa</strong> — faktiskie apstākļi, pierādījumi, personas paskaidrojumi</li>
+    <li><strong>Motivējošā daļa</strong> — tiesiskais pamatojums, normu piemērošana, soda individualizācija, samērīguma un lietderības izvērtējums</li>
+    <li><strong>Rezolutīvā daļa</strong> — nolēmums par sodu/izbeigšanu, rīcība ar izņemtajām mantām, pārsūdzēšanas kārtība un termiņš (10 d.d.)</li></ul>
+  </div>
+</div>
+
+<!-- ===== 17. TĒMA ===== -->
+<div class="section" id="t17">
+  <div class="section-header"><div class="section-num">17</div><div class="section-title">Lēmuma pārsūdzēšana</div></div>
+  <div class="card"><h3>Pārsūdzēšanas kārtība un termiņi</h3>
+    <ul><li><strong>Iestādes lēmumu</strong> pārsūdz augstākai amatpersonai vai tiesā</li>
+    <li><strong>Pārsūdzēšanas termiņš</strong> — <strong>10 darba dienas</strong> no lēmuma paziņošanas dienas (168. pants AAL). Ja augstākas amatpersonas nav — pārsūdz <strong>rajona (pilsētas) tiesā</strong></li>
+    <li><strong>Kas var pārsūdzēt (166.p.)</strong> — sodītā persona, cietušais, aizskartais mantas īpašnieks</li></ul>
+    <p>Sūdzību iesniedz <strong>rakstveidā</strong>. Sūdzības iesniegšana <strong>aptur lēmuma izpildi</strong>, izņemot likumā noteiktos gadījumus. Prokurora protests arī aptur lēmuma izpildi.</p>
+    <div class="highlight"><strong>168.p.:</strong> Pārsūdzēšanas termiņš — <strong>10 darba dienas</strong> no lēmuma paziņošanas dienas (e-pasts +2 d.d.; pasts +8 d.). Ja nav pārsūdzēts — lēmums stājas spēkā (159.p.).</div>
+  </div>
+  <div class="card"><div class="card-label">167. pants AAL</div><h3>Augstākai amatpersonai adresētās sūdzības forma un saturs</h3>
+    <p>(1) Sūdzību iesniedz <strong>rakstveidā</strong>.</p>
+    <p>(2) Sūdzībā norāda:</p>
+    <ul>
+      <li>1) tās augstākās amatpersonas nosaukumu, kurai adresēta sūdzība</li>
+      <li>2) sūdzības iesniedzēja vārdu, uzvārdu un deklarēto dzīvesvietu, e-pasta adresi un tālruņa numuru; juridiskajai personai — nosaukumu, reģistrācijas numuru, juridisko adresi, e-pastu un tālruni</li>
+      <li>3) lēmumu, par kuru iesniedz sūdzību</li>
+      <li>4) kādā apjomā lēmumu pārsūdz (pilnībā / daļā)</li>
+      <li>5) argumentus ar pamatojumu tam, kā izpaužas lēmuma nepareizība</li>
+      <li>6) sūdzības iesniedzēja <strong>prasījumu</strong> (lūdzu atcelt / samazināt / nepiemērot ...)</li>
+      <li>7) sūdzībai pievienotos dokumentus</li>
+      <li>8) sūdzības sastādīšanas laiku</li>
+    </ul>
+    <p>(3) Sūdzību <strong>paraksta iesniedzējs</strong>.</p>
+    <p>(4) Sūdzībai pievieno dokumentu, kas apliecina aizstāvja vai pārstāvja tiesības pārstāvēt personu (ja sūdzību iesniedz aizstāvis/pārstāvis).</p>
+  </div>
+  <div class="card"><div class="card-label">168. pants AAL</div><h3>Administratīvā pārkāpuma lietā pieņemtā lēmuma pārsūdzēšanas kārtība</h3>
+    <p>(1) AP lietā pieņemto lēmumu persona var pārsūdzēt augstākai amatpersonai <strong>10 darbdienu</strong> laikā no lēmuma <strong>paziņošanas</strong> dienas.</p>
+    <p>(2) Sūdzību iesniedz amatpersonai, <strong>kura pieņēmusi lēmumu</strong> AP lietā. Amatpersona sūdzību ar AP lietas materiāliem <strong>triju darbdienu</strong> laikā nosūta izskatīšanai pēc piekritības.</p>
+    <p>(3) Augstāka amatpersona sūdzību <strong>neizskata</strong>, ja: 1) personai nav subjektīvo tiesību iesniegt sūdzību; 2) nokavēts pārsūdzēšanas termiņš.</p>
+    <div class="highlight"><strong>Kopējais termiņš:</strong> paziņošana (0–3–7d.) + pārsūdzēšana (10 d.d.) + nosūtīšana (3 d.d.) = <strong>13–22 dienas</strong>.</div>
+  </div>
+  <div class="card"><div class="card-label">169. pants AAL</div><h3>Sūdzības iesniegšanas termiņa atjaunošanas kārtība</h3>
+    <p>(1) Ja attaisnojoša iemesla dēļ 168. panta pirmajā daļā norādītais termiņš ir nokavēts, pēc sūdzības iesniedzēja <strong>motivēta lūguma</strong> šo termiņu var atjaunot augstāka amatpersona.</p>
+    <p>(2) Augstāka amatpersona lēmumu pieņem rakstveida procesā <strong>5 darbdienu</strong> laikā no lūguma saņemšanas dienas.</p>
+    <p>(3) Augstākas amatpersonas lēmumu par atteikumu atjaunot termiņu sūdzības iesniedzējs <strong>10 darbdienu</strong> laikā no tā paziņošanas dienas var pārsūdzēt <strong>rajona (pilsētas) tiesā</strong>. Rajona (pilsētas) tiesa lēmumu pieņem rakstveida procesā <strong>10 darbdienu</strong> laikā. Rajona (pilsētas) tiesas lēmums <strong>nav pārsūdzams</strong>.</p>
+    <div class="highlight"><strong>Kopējais termiņš</strong> termiņa atjaunošanas jautājumam: x + 18–29 d. + atsaka → pārsūdz → izskata = <strong>x + 38–67 dienas</strong>.</div>
+  </div>
+  <div class="card"><div class="card-label">170. pants AAL</div><h3>Sūdzības atstāšana bez virzības</h3>
+    <p>(1) Ja nav ievērotas 167. panta (sūdzībā norāda) prasības un tas <strong>objektīvi liedz</strong> saprast un izskatīt sūdzību (trūkumi ir būtiski), augstāka amatpersona pieņem lēmumu par sūdzības atstāšanu bez virzības un trūkumu novēršanai nosaka termiņu, kas nav īsāks par <strong>10 darbdienām</strong>, skaitot no lēmuma paziņošanas dienas.</p>
+    <p>(2) Ja sūdzības iesniedzējs noteiktajā termiņā trūkumus <strong>nenovērš</strong>, sūdzību uzskata par neiesniegtu un kopā ar augstākas amatpersonas lēmumu <strong>atdod</strong> atpakaļ iesniedzējam.</p>
+    <p>(3) Lēmumu uzskatīt sūdzību par neiesniegtu sūdzības iesniedzējs <strong>10 darbdienu</strong> laikā var pārsūdzēt rajona (pilsētas) tiesā. Rajona (pilsētas) tiesa lēmumu pieņem rakstveida procesā <strong>viena mēneša</strong> laikā. Rajona (pilsētas) tiesas lēmums <strong>nav pārsūdzams</strong>.</p>
+  </div>
+  <div class="card"><div class="card-label">171. pants AAL</div><h3>Prokurora tiesības iesniegt protestu</h3>
+    <p>(1) Prokurors var iesniegt protestu <strong>sešu mēnešu</strong> laikā no dienas, kad pieņemts lēmums AP lietā. Prokurors protestu iesniedz atbilstoši lēmuma pieņemšanas vietai.</p>
+    <p>(2) Protestā norāda 167. pantā (sūdzībā norāda) noteikto informāciju. Protestu izskata atbilstoši sūdzības izskatīšanas kārtībai.</p>
+    <p>(3) Augstākas amatpersonas lēmumu par protesta noraidīšanu prokurors <strong>10 darbdienu</strong> laikā no lēmuma paziņošanas dienas var pārsūdzēt rajona (pilsētas) tiesā.</p>
+  </div>
+  <div class="card"><div class="card-label">173. pants AAL</div><h3>Augstākas amatpersonas lēmums AP lietā</h3>
+    <p>Augstāka amatpersona, izskatot AP lietu, var pieņemt šādu lēmumu:</p>
+    <ul>
+      <li>1) <strong>atstāt lēmumu negrozītu</strong>, bet sūdzību noraidīt</li>
+      <li>2) <strong>atcelt lēmumu un izbeigt</strong> administratīvā pārkāpuma procesu</li>
+      <li>3) <strong>atcelt lēmumu</strong> pilnībā vai kādā tā daļā, pieņemt jaunu lēmumu, ar kuru konstatē personas vainu AP izdarīšanā, un piemērot sodu</li>
+      <li>4) <strong>grozīt soda mēru</strong> ietvaros, kuri paredzēti tiesību normā, kas nosaka atbildību par konstatēto AP</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===== 18. TĒMA ===== -->
+<div class="section" id="t18">
+  <div class="section-header"><div class="section-num">18</div><div class="section-title">Lēmuma izpildes regulējums</div></div>
+  <div class="card"><h3>Izpildes termiņi un kārtība</h3>
+    <ul><li><strong>Naudas soda samaksa</strong> — <strong>1 mēneša</strong> laikā no lēmuma spēkā stāšanās</li>
+    <li><strong>Soda samaksas atlikšana</strong> — lūgt atlikt uz <strong>1 mēnesi</strong> vai sadalīt līdz <strong>6 mēnešu</strong> periodā</li>
+    <li><strong>Nosacīta daļēja atbrīvošana</strong> — samaksāt <strong>50%</strong> naudas soda <strong>15 dienu</strong> laikā</li>
+    <li><strong>Piespiedu izpilde</strong> — ja persona brīvprātīgi neizpilda → zvērināts tiesu izpildītājs</li>
+    <li><strong>Atgādinājums</strong> — vēlākais <strong>3 d.d.</strong> pirms brīvprātīgas izpildes termiņa beigām</li>
+    <li><strong>5 gadi</strong> — noilguma termiņš lēmuma par sodu izpildei</li></ul>
+  </div>
+  <div class="card"><div class="card-label">253.–254. pants AAL</div><h3>Sodu izpildes pamatnoteikumi</h3>
+    <p><strong>253. pants. Nolēmuma izpildes obligātums</strong> — nolēmums par administratīvā soda piemērošanu (nolēmums par sodu) ir saistošs un obligāti izpildāms.</p>
+    <p><strong>254. pants. Administratīvā soda izpildes pamats</strong> — administratīvā soda izpildes pamats ir šajā likumā noteiktajā kārtībā <strong>spēkā stājies</strong> nolēmums par sodu.</p>
+  </div>
+  <div class="card"><div class="card-label">255.–256. pants AAL</div><h3>Izpildes organizēšana un vairāki nolēmumi</h3>
+    <p><strong>255. pants.</strong> Nolēmuma par sodu izpildi organizē un kontrolē tā <strong>iestāde</strong>, kuras amatpersona sākotnēji pieņēmusi nolēmumu par sodu (turpmāk — iestāde).</p>
+    <p><strong>256. pants.</strong> Ja attiecībā uz vienu un to pašu personu pieņemti <strong>vairāki</strong> nolēmumi par sodu, katru nolēmumu izpilda <strong>atsevišķi</strong>.</p>
+  </div>
+  <div class="card"><div class="card-label">257. pants AAL</div><h3>Nolēmuma par sodu izpildes izbeigšana</h3>
+    <p>Nolēmuma par sodu izpildi izbeidz, ja:</p>
+    <ul>
+      <li>1) iestājies izpildes <strong>noilgums</strong> (5 gadi)</li>
+      <li>2) sodītā juridiskā persona ir <strong>izslēgta</strong> no LR Uzņēmumu reģistra reģistriem</li>
+      <li>3) sodītā persona ir <strong>mirusi</strong></li>
+      <li>4) likumā vai pašvaldību saistošajos noteikumos vairs <strong>nav paredzēta</strong> administratīvā atbildība par konkrēto pārkāpumu, ja vien attiecīgajā likumā nav noteikts citādi</li>
+      <li>5) ir <strong>atcelts</strong> nolēmums par soda piemērošanu</li>
+    </ul>
+  </div>
+  <div class="card"><div class="card-label">258. pants AAL</div><h3>Izpildes noilgums</h3>
+    <p>(1) Nolēmums par sodu nav izpildāms, ja no tā spēkā stāšanās dienas ir pagājuši <strong>pieci gadi</strong> un tas nav izpildīts. Nolēmums par naudas soda piemērošanu nav izpildāms, ja no tā pagājuši pieci gadi un tas nav izpildīts (no nodošanas piespiedu izpildei).</p>
+    <p>(2) Nolēmuma par sodu darbības vai izpildes <strong>apturēšana aptur</strong> izpildes noilguma termiņa skaitīšanu.</p>
+    <p>(3) Atliekot nolēmuma par sodu izpildi uz laiku līdz vienam mēnesim, izpildes noilguma termiņa skaitīšanu <strong>aptur</strong> uz iesnieguma izskatīšanas laiku un līdz atliktā termiņa beigām.</p>
+    <p>(4) Ja nolēmuma izpildi aptur atbilstoši Civilprocesa likumā noteiktajam par izpildu lietvedības apturēšanu, izpildes noilguma laiks tiek <strong>apturēts</strong> līdz izpildu lietvedības atjaunošanai.</p>
+  </div>
+  <div class="card"><div class="card-label">259. pants AAL</div><h3>Ar nolēmuma par sodu izpildi saistīto jautājumu izlemšana</h3>
+    <p>(3) Iestādes vadītāja lēmumu <strong>10 darbdienu</strong> laikā var pārsūdzēt rajona (pilsētas) tiesā atbilstoši personas deklarētajai dzīvesvietai vai juridiskajai adresei. Sūdzību iesniedz iestādes vadītājam, kurš sūdzību un AP lietas materiālus nekavējoties nosūta izskatīšanai pēc piekritības. Rajona (pilsētas) tiesa lēmumu pieņem rakstveida procesā <strong>10 darbdienu</strong> laikā no sūdzības saņemšanas dienas. Rajona (pilsētas) tiesas lēmums <strong>nav pārsūdzams</strong>.</p>
+    <p>(4) Tiesu izpildītāja darbības, ko viņš veicis nolēmuma par sodu piespiedu izpildes laikā, ir pārsūdzamas <strong>Civilprocesa likumā</strong> noteiktajā kārtībā.</p>
+  </div>
+  <div class="card"><div class="card-label">261.–262. pants AAL</div><h3>Pamatsodu izpilde</h3>
+    <p><strong>261. pants. Brīdinājuma izpildes kārtība</strong> — brīdinājumu izpilda, to <strong>paziņojot</strong>.</p>
+    <p><strong>262. pants. Naudas soda brīvprātīgas izpildes termiņš</strong> — sodītajai personai piemērotais naudas sods pilnā apmērā samaksājams ne vēlāk kā <strong>viena mēneša</strong> laikā no dienas, kad stājies spēkā nolēmums par sodu.</p>
+  </div>
+  <div class="card"><div class="card-label">263. pants AAL</div><h3>Naudas soda brīvprātīgas izpildes kārtība</h3>
+    <p>(1) Naudas sodu persona samaksā ar tā <strong>maksājumu pakalpojumu</strong> sniedzēja starpniecību, kuram ir tiesības sniegt maksājumu pakalpojumus Maksājumu pakalpojumu un elektroniskās naudas likuma izpratnē, vai iestādē, ja attiecīgā iestāde šādu pakalpojumu sniedz.</p>
+    <p>(2) Naudas sodu sodītā persona var samaksāt arī <strong>pārkāpuma izdarīšanas vietā</strong> ar <strong>bezskaidras</strong> naudas pārskaitījumu, ja amatpersona, kas naudas sodu piemērojusi, šādu pakalpojumu sniedz.</p>
+    <p>(3) Veicot maksājumu, maksātājs norāda administratīvā pārkāpuma <strong>lietas numuru</strong>.</p>
+    <p>(4) Iekasējot naudas sodu, maksātājam <strong>izsniedz dokumentu</strong>, kurā papildus normatīvajos aktos par maksājumu veikšanu valsts budžetā noteiktajai obligāti norādāmajai informācijai norāda AP lietas numuru.</p>
+    <p>(5) Naudas soda iekasēšanas <strong>izdevumus sedz</strong> persona, kas maksā naudas sodu.</p>
+    <p>(6) Naudas sodus par likumos paredzētajiem AP ieskaita <strong>valsts budžetā</strong>. Naudas sodus par <strong>pašvaldību saistošajos noteikumos</strong> paredzētajiem AP ieskaita <strong>pašvaldību budžetos</strong>. Pašvaldību budžetos ieskaita arī tos naudas sodus, kurus par likumos paredzētajiem AP piemērojušas pašvaldību amatpersonas.</p>
+    <p>(7) Publisko tiesību juridiskās personas amatpersona tai piemēroto naudas sodu maksā <strong>no saviem līdzekļiem</strong>.</p>
+  </div>
+  <div class="card"><div class="card-label">264. pants AAL</div><h3>Pārmaksātā vai nepareizi iemaksātā naudas soda atmaksa</h3>
+    <p>(1) Valsts budžetā pārmaksāto vai nepareizi iemaksāto naudas soda summu, pamatojoties uz <strong>Valsts ieņēmumu dienestam</strong> iesniegtu naudas soda <strong>maksātāja iesniegumu</strong>, atmaksā VID <strong>15 darbdienu</strong> laikā no dienas, kad saņemts tās amatpersonas <strong>rakstveida atzinums</strong>, kura pieņēmusi lēmumu par naudas soda piemērošanu.</p>
+    <p>(2) <strong>Pašvaldības budžetā</strong> pārmaksāto vai nepareizi iemaksāto naudas soda summu atmaksā <strong>pašvaldība 15 darbdienu</strong> laikā no dienas, kad saņemts tās amatpersonas rakstveida atzinums, kura pieņēmusi lēmumu par naudas soda piemērošanu.</p>
+    <p>(3) Pārmaksāto naudas soda summu atmaksā, ja iesniegums iesniegts <strong>triju gadu</strong> laikā no dienas, kad ir stājies spēkā nolēmums par soda piemērošanu.</p>
+    <p>(4) Nepareizi iemaksāto naudas soda summu atmaksā, ja iesniegums iesniegts <strong>triju gadu</strong> laikā no dienas, kad maksājums saņemts valsts vai pašvaldības budžetā.</p>
+    <p>(5) Ja naudas soda maksātājs šā panta trešajā vai ceturtajā daļā minētajā termiņā (3 gadi) <strong>nav iesniedzis</strong> iesniegumu, pārmaksāto vai nepareizi iemaksāto naudas soda summu <strong>neatmaksā</strong>.</p>
+    <p>(6) Šā panta noteikumi attiecas arī uz <strong>procesuālo izdevumu</strong> atmaksu.</p>
+  </div>
+  <div class="card"><div class="card-label">267. pants AAL</div><h3>Naudas soda izpilde nepilngadīgai sodītajai personai</h3>
+    <p>(1) Ja nepilngadīgai sodītajai personai <strong>ir savi finanšu līdzekļi</strong>, naudas sodu maksā nepilngadīgā sodītā persona.</p>
+    <p>(2) Ja nepilngadīgai sodītajai personai <strong>nav savu finanšu</strong> līdzekļu, naudas sodu maksā nepilngadīgā <strong>likumiskie pārstāvji</strong>, izņemot gadījumus, kad nepilngadīgais ir nodots aprūpē <strong>audžuģimenei</strong> vai atrodas bērnu <strong>aprūpes iestādē</strong>.</p>
+  </div>
+  <div class="card"><div class="card-label">268. pants AAL</div><h3>Atgādinājums par brīvprātīgas naudas soda izpildes termiņa beigām</h3>
+    <p>(1) Ja šajā likumā noteiktajā kārtībā naudas sods nav izpildīts brīvprātīgi pilnā apmērā, sodītajai personai <strong>paziņo</strong>:</p>
+    <ul>
+      <li>1) līdz kuram datumam nepieciešams naudas sodu samaksāt pilnā apmērā</li>
+      <li>2) ka naudas soda nesamaksāšanas gadījumā nolēmums par sodu tiks nodots <strong>piespiedu izpildei</strong> zvērinātam tiesu izpildītājam</li>
+    </ul>
+    <p>(2) Atgādinājumu paziņo saprātīgā termiņā, ne vēlāk kā <strong>trīs darbdienas pirms</strong> brīvprātīgās naudas soda izpildes termiņa beigām.</p>
+    <div class="highlight"><strong>Praktiski:</strong> Zvērināts tiesu izpildītājs apkalpo konkrētu teritoriju — lai varētu nosūtīt piespiedu izpildei, ir jāzina pārkāpēja paziņotā vai deklarētā dzīvesvietas <strong>adrese</strong>!</div>
+  </div>
+  <div class="card"><div class="card-label">269. pants AAL</div><h3>Naudas soda piespiedu izpildes kārtība</h3>
+    <p>(1) Iestāde pēc naudas soda brīvprātīgas izpildes termiņa beigām <strong>nekavējoties</strong> nodod nolēmumu par sodu piespiedu izpildei <strong>zvērinātam tiesu izpildītājam</strong>.</p>
+    <p>(2) Piedziņu veic zvērināts tiesu izpildītājs <strong>Civilprocesa likumā</strong> noteiktajā kārtībā.</p>
+    <p>(3) Ja sodītā persona ir <strong>nepilngadīgais</strong>, piespiedu izpildes ietvaros veicamās darbības vērš <strong>pret tā likumisko pārstāvi</strong>, izņemot gadījumus, kad nepilngadīgais ir nodots aprūpē audžuģimenei vai atrodas bērnu aprūpes iestādē.</p>
+  </div>
+  <div class="card"><div class="card-label">265. pants AAL</div><h3>Naudas soda izpildes nodrošinājuma līdzeklis (detalizēts)</h3>
+    <p>(1) Lai nodrošinātu iespējamā vai piemērotā naudas soda izpildi, ja AP izdarīts ar <strong>ārvalstī reģistrētu</strong> transportlīdzekli vai ar TL, <strong>kura vadītājs</strong>, īpašnieks (valdītājs) vai turētājs ir ārvalsts fiziskā vai juridiskā persona, vai pārkāpumu izdarījis ārvalsts pārvadātājs, var piemērot vienu vai vairākus šādus nodrošinājuma līdzekļus:</p>
+    <ul>
+      <li>1) <strong>aizturēt</strong> transportlīdzekļa vadītāja apliecību</li>
+      <li>2) <strong>aizturēt</strong> transportlīdzekļa reģistrācijas dokumentus</li>
+      <li>3) <strong>aizturēt</strong> transportlīdzekļa valsts reģistrācijas numura zīmes</li>
+      <li>4) <strong>uzlikt</strong> transportlīdzeklim imobilizatoru (riteņu bloķētāju)</li>
+    </ul>
+  </div>
+  <div class="card"><h3>Brīdinājuma un papildsoda izpilde</h3>
+    <p>Brīdinājumu izpilda, to paziņojot personai. Tiesību atņemšanu/aizliegumu izpilda atbilstošā iestāde (CSDD — vadītāja apliecības darbības apturēšana; VUGD — speciālo tiesību apturēšana u.c.).</p>
+  </div>
+</div>
+
+<!-- ===== 19. TĒMA ===== -->
+<div class="section" id="t19">
+  <div class="section-header"><div class="section-num">19</div><div class="section-title">Atsevišķu administratīvo pārkāpumu izmeklēšana</div></div>
+  <div class="card"><h3>Specifiskās lietu kategorijas</h3>
+    <ul><li><strong>Ceļu satiksmes pārkāpumi</strong> — fotoradari (automātiskā fiksēšana), alkohola/narkotiku ietekme, ātruma pārsniegšana, drošības jostas</li>
+    <li><strong>Sīkais huligānisms</strong> — necenzēta lamāšanās, traucējoša uzvedība sabiedriskā vietā</li>
+    <li><strong>Alkohola pārkāpumi</strong> — lietošana neatļautās vietās, nodošana nepilngadīgajiem</li>
+    <li><strong>Dabas aizsardzības pārkāpumi</strong> — nelikumīga zvejas, medības, vides piesārņošana</li>
+    <li><strong>Ekonomiskie pārkāpumi</strong> — nelegāla komercdarbība, nodokļu pārkāpumi, nelegāla nodarbinātība</li>
+    <li><strong>Muitas pārkāpumi</strong> — deklarēšanas pārkāpumi, kontrabanda</li></ul>
+  </div>
+  <div class="card"><div class="card-label">161. pants AAL</div><h3>Lietas izskatīšana un lēmuma pieņemšana atsevišķās lietu kategorijās</h3>
+    <p>(1) APP par šajā nodaļā minētajiem pārkāpumiem veic saskaņā ar šajā likumā noteikto, ja šajā nodaļā nav noteikts citādi.</p>
+    <p>(2) AP lietu par šajā nodaļā minētajiem pārkāpumiem var izskatīt un lēmumu šajā lietā var pieņemt <strong>bez tās personas klātbūtnes</strong>, kuru sauc pie atbildības.</p>
+    <p>(3) Par šajā nodaļā minētajiem pārkāpumiem personai piemēro attiecīgajam pārkāpumam noteikto <strong>minimālo naudas sodu</strong>.</p>
+    <div class="highlight"><strong>Praksē:</strong> Šī norma attiecas galvenokārt uz fotoradaru un automātisko fiksēšanas ierīču konstatētajiem pārkāpumiem — sodu piemēro bez personas klātbūtnes minimālajā apmērā.</div>
+  </div>
+  <div class="card"><div class="card-label">162. pants AAL</div><h3>Soda piemērošana transportlīdzekļa īpašniekam</h3>
+    <p>(2) Sodu par AP transportlīdzekļa īpašniekam <strong>nepiemēro</strong> šādos gadījumos:</p>
+    <ul>
+      <li>1) ja tiek konstatēts, ka pārkāpuma izdarīšanas brīdī transportlīdzeklis nav atradies īpašnieka valdījumā citas personas <strong>prettiesiskas darbības</strong> dēļ</li>
+      <li>2) ja transportlīdzekļa īpašnieks <strong>norāda personu</strong> (un to identificējošos datus), kura pārkāpuma izdarīšanas brīdī vadīja transportlīdzekli, kā arī iesniedz šo faktu apliecinošus pierādījumus</li>
+    </ul>
+    <p><em>Transportlīdzeklis = paaugstinātas bīstamības objekts</em></p>
+  </div>
+</div>
+
+<!-- ===== ĀRVALSTNIEKI ===== -->
+<div class="section" id="tarv">
+  <div class="section-header"><div class="section-num">★</div><div class="section-title">Valsts policijas darbs ar ārvalstniekiem</div></div>
+  <div class="card"><h3>Ārvalstnieku izdarītie pārkāpumi — specifika</h3>
+    <ul><li><strong>Tulka nodrošināšana</strong> — obligāta, ja persona nesaprot latviešu valodu</li>
+    <li><strong>Identitātes pārbaude</strong> — pases, vīzas, uzturēšanās atļaujas kontrole</li>
+    <li><strong>ES dalībvalstu pilsoņi</strong> — brīva pārvietošanās, bet administratīvā atbildība saglabājas</li>
+    <li><strong>Trešo valstu pilsoņi</strong> — uzturēšanās legalitātes pārbaude, sadarbība ar PMLP</li>
+    <li><strong>Naudas soda nodrošināšana</strong> — iespēja pieprasīt tūlītēju samaksu</li>
+    <li><strong>Diplomātiskā imunitāte</strong> — diplomāti un konsulārie darbinieki ar imunitāti; process var tikt veikts, bet lēmumu nevar izpildīt</li>
+    <li><strong>Dokumentēšana</strong> — īpaša uzmanība protokoliem, kontaktinformācijas fiksēšanai starptautiskai sadarbībai</li></ul>
+  </div>
+  <div class="card"><h3>Darbs ar ES dalībvalstu pilsoņiem vs. 3. valstu pilsoņiem</h3>
+    <div class="two-col">
+      <div style="background:rgba(30,77,140,.05);padding:14px;border-radius:8px"><strong style="color:var(--blue)">ES/EEZ pilsoņi</strong>
+        <ul style="font-size:.88rem"><li>Brīva pārvietošanās ES ietvaros</li><li>Paziņojumus un lēmumus nosūta uz oficiālās elektroniskās adreses kontu</li><li>Ja nav aktivizēts e-adreses konts — nosūta uz Ceļu satiksmes drošības direkcijas nodrošināto e-pakalpojumu sistēmā norādīto e-pasta adresi</li><li>APP veic standarta kārtībā</li></ul>
+      </div>
+      <div style="background:rgba(155,34,38,.05);padding:14px;border-radius:8px"><strong style="color:var(--red)">3. valstu pilsoņi</strong>
+        <ul style="font-size:.88rem"><li>Jāpārbauda uzturēšanās legalitāte (vīza, uzturēšanās atļauja)</li><li>Sadarbība ar PMLP</li><li>Ceļu satiksmes drošības direkcija uzkrāj un apstrādā datus transportlīdzekļu izmantošanas deklarēšanai (9.¹ pants CSL)</li><li>Naudas soda nodrošinājuma līdzeklis (AAL 265.p.) — VA apliecības aizturēšana</li></ul>
+      </div>
+    </div>
+  </div>
+  <div class="card"><div class="card-label">9.¹ pants CSL</div><h3>Transportlīdzekļa deklarēšana izmantošanai ceļu satiksmē Latvijā</h3>
+    <p>Deklarējot transportlīdzekļa izmantošanu ceļu satiksmē Latvijā, norāda: 1) TL marka un modelis; 2) TL reģistrācijas valsts; 3) TL valsts reģistrācijas numurs; 4) TL īpašnieka vai turētāja vārds, uzvārds un personas kods (ārzemniekam — dzimšanas datums), juridiskajai personai — nosaukums un reģistrācijas numurs, kā arī kontaktinformācija; 5) laikposms, kurā TL tiks izmantots ceļu satiksmē Latvijā.</p>
+    <p>Transportlīdzekļa izmantošanas deklarēšana <strong>neaizstāj</strong> šā likuma 10. panta 1.² daļā noteikto pienākumu reģistrēt attiecīgo transportlīdzekli.</p>
+  </div>
+  <div class="card"><div class="card-label">265. pants AAL</div><h3>Naudas soda izpildes nodrošinājuma līdzeklis</h3>
+    <p>Ja ārvalstnieks nevar samaksāt naudas sodu uz vietas, piemēro nodrošinājuma līdzekli — <strong>transportlīdzekļa vadītāja apliecība tiek aizturēta</strong> līdz naudas soda nomaksai. Pēc naudas soda nomaksas vadītāja apliecību varēs saņemt norādītajā Valsts policijas iecirknī.</p>
+    <div class="highlight"><strong>Praktiski:</strong> APAS sistēmā — pievieno jaunu lēmumu «Lēmums par naudas soda izpildes nodrošinājuma līdzekļa piemērošanu». Aizturētos dokumentus vai reģistrācijas numura zīmi <strong>neizņem</strong> ar Izņemšanas protokolu un <strong>nevada</strong> APAS kā izņemto mantu.</div>
+  </div>
+</div>
+
+<!-- ===== ASL ===== -->
+<div class="section" id="tasl">
+  <div class="section-header"><div class="section-num">★</div><div class="section-title">Administratīvo sodu likums par pārkāpumiem pārvaldes, sabiedriskās kārtības un valsts valodas lietošanas jomā</div></div>
+  <div class="card"><div class="card-label">1.–2. pants</div><h3>Likuma mērķis un darbības joma</h3>
+    <p><strong>Mērķis:</strong> nodrošināt pārvaldes un sabiedrisko kārtību, personas tiesisko interešu aizsardzību, kā arī valsts valodas lietošanu atbilstoši normatīvajiem aktiem un atturēt personas no pārkāpumu izdarīšanas šajās jomās.</p>
+    <p><strong>Darbības joma:</strong> likums nosaka administratīvos pārkāpumus pārvaldes, sabiedriskās kārtības un valsts valodas lietošanas jomā, administratīvos pārkāpumus pret personu un sodus par tiem, kā arī to institūciju kompetenci, kuras veic APP.</p>
+    <div class="highlight"><strong>Publiska vieta</strong> šā likuma izpratnē — jebkura vieta, kas neatkarīgi no īpašuma formas kalpo sabiedrības kopīgo vajadzību un interešu nodrošināšanai un ir pieejama ikvienai fiziskajai personai, kas nav attiecīgās vietas īpašnieks, valdītājs, turētājs vai algots darbinieks.</div>
+  </div>
+
+  <div class="card"><h3>I nodaļa — Pārkāpumi pārvaldes jomā (3.–8. pants)</h3>
+    <ul>
+      <li><strong>3. pants. Informācijas nesniegšana iestādei</strong> — par informācijas nesniegšanu, nepienācīgu sniegšanu vai nepatiesas informācijas sniegšanu iestādei: brīdinājums vai naudas sods fiz. pers. līdz <strong>140 NSV (700 €)</strong>, jur. pers. no <strong>14 NSV (70 €)</strong> līdz <strong>2800 NSV (14 000 €)</strong>. Speciāli noteikumi par informācijas nesniegšanu Uzņēmumu reģistram, VID, Civilās aviācijas aģentūrai, DVI vai SPRK</li>
+      <li><strong>4. pants. Amatpersonas likumīgo prasību nepildīšana</strong> — brīdinājums vai naudas sods fiz. pers. līdz <strong>140 NSV (700 €)</strong>, jur. pers. no <strong>14 NSV (70 €)</strong> līdz <strong>2800 NSV (14 000 €)</strong></li>
+      <li><strong>5. pants. Saeimas komisijas slēgtā sēdē iegūtu ziņu izpaušana</strong> — naudas sods līdz <strong>70 NSV (350 €)</strong></li>
+      <li><strong>6. pants. Personas identitātes slēpšana</strong> — (1) par nepatiesu personas datu sniegšanu: līdz <strong>70 NSV (350 €)</strong>; (2) par citas personas identitātes izmantošanu: no <strong>56 NSV (280 €)</strong> līdz <strong>140 NSV (700 €)</strong></li>
+      <li><strong>7. pants. Nepamatota speciālo dienestu izsaukšana</strong> — (1) par nepamatotu izsaukšanu: fiz. pers. no <strong>7 NSV (35 €)</strong> līdz <strong>28 NSV (140 €)</strong>, jur. pers. no <strong>28 NSV (140 €)</strong> līdz <strong>280 NSV (1400 €)</strong>; (2) par nepatiesa notikuma inscenēšanu: fiz. pers. no <strong>7 NSV (35 €)</strong> līdz <strong>42 NSV (210 €)</strong>, jur. pers. no <strong>140 NSV (700 €)</strong> līdz <strong>1420 NSV (7100 €)</strong></li>
+      <li><strong>8. pants. Uzbrukums dienesta sunim vai zirgam</strong> — brīdinājums vai naudas sods līdz <strong>400 NSV (2000 €)</strong></li>
+    </ul>
+  </div>
+
+  <div class="card"><h3>III nodaļa — Pārkāpumi sabiedriskās kārtības jomā (9.–13.¹ pants)</h3>
+    <ul>
+      <li><strong>9. pants. Atrašanās uz ūdenstilpes ledus</strong> — ja aizliegts normatīvajos aktos: brīdinājums vai līdz <strong>20 NSV (100 €)</strong></li>
+      <li><strong>10. pants. Alkohola/apreibinošo vielu lietošana publiskā vietā</strong> — vai atrašanās reibuma stāvoklī, kas traucē sabiedrisko kārtību: brīdinājums vai līdz <strong>70 NSV (350 €)</strong></li>
+      <li><strong>11. pants. Sabiedriskās kārtības traucēšana (sīkais huligānisms)</strong> — (1) traucējot personas mieru, iestādes darbu vai apdraudot drošību: brīdinājums vai fiz. pers. līdz <strong>100 NSV (500 €)</strong>, jur. pers. līdz <strong>1000 NSV (5000 €)</strong>; (2) gaisa kuģī: no <strong>30 NSV (150 €)</strong> līdz <strong>140 NSV (700 €)</strong>; (3) pie karavīru/genocīda upuru piemiņas vietas: fiz. pers. no <strong>56 NSV (280 €)</strong> līdz <strong>280 NSV (1400 €)</strong></li>
+      <li><strong>11.¹ pants. Pret personu vērsta agresīva uzvedība</strong> — draudi veselībai/dzimumneaizskaramībai, mantisko interešu apdraudējums, uzmācīga vajāšana (izsekošana, novērošana, nevēlama saziņa): no <strong>14 NSV (70 €)</strong> līdz <strong>100 NSV (500 €)</strong></li>
+      <li><strong>11.² pants. Seksuāla uzmākšanās</strong> — personai nevēlama seksuāla rakstura fiziska, mutvārdu vai rakstveida darbība: līdz <strong>140 NSV (700 €)</strong></li>
+      <li><strong>12. pants. Maznozīmīga miesas bojājuma nodarīšana</strong> — (1) īslaicīgas, maznozīmīgas sekas: no <strong>42 NSV (210 €)</strong> līdz <strong>100 NSV (500 €)</strong>; (2) ja pret tuvinieku, laulāto, bijušo laulāto, intīmo attiecību partneri, kopīgas saimniecības personu: no <strong>86 NSV (430 €)</strong> līdz <strong>140 NSV (700 €)</strong></li>
+      <li><strong>13. pants. Totalitāro režīmu simbolu izmantošana publiskā vietā</strong> — PSRS, nacistiskās Vācijas karogi, formas, ģerboņi, himna, svastika, SS zīmes, sirpis un āmurs ar zvaigzni: brīdinājums vai fiz. pers. līdz <strong>70 NSV (350 €)</strong>, jur. pers. līdz <strong>580 NSV (2900 €)</strong> (izņemot izglītojošiem, zinātniskiem vai mākslinieciskiem mērķiem)</li>
+      <li><strong>13.¹ pants. Militārās agresijas un kara noziegumu slavinošu simbolu izmantošana</strong> — brīdinājums vai fiz. pers. līdz <strong>70 NSV (350 €)</strong>, jur. pers. līdz <strong>580 NSV (2900 €)</strong></li>
+    </ul>
+  </div>
+
+  <div class="card"><h3>IV nodaļa — Pārkāpumi valsts valodas lietošanas jomā (14.–28. pants)</h3>
+    <ul>
+      <li><strong>14. pants. Zīmogu, spiedogu un veidlapu tekstu neveidošana valsts valodā</strong> — brīdinājums vai fiz. pers. no <strong>7 NSV (35 €)</strong> līdz <strong>28 NSV (140 €)</strong>, jur. pers. no <strong>28 NSV (140 €)</strong> līdz <strong>140 NSV (700 €)</strong></li>
+      <li><strong>15. pants. Valsts valodas normu neievērošana atklātā informācijā</strong> — fiz. pers. no <strong>7 NSV (35 €)</strong> līdz <strong>28 NSV (140 €)</strong>, jur. pers. no <strong>28 NSV (140 €)</strong> līdz <strong>140 NSV (700 €)</strong></li>
+      <li><strong>16. pants. Atkāpes no valsts valodā sniegtās informācijas prasībām</strong> — ja svešvalodā informācija plašāka nekā valsts valodā: fiz. pers. no <strong>7 NSV (35 €)</strong> līdz <strong>28 NSV (140 €)</strong>, jur. pers. no <strong>28 NSV (140 €)</strong> līdz <strong>140 NSV (700 €)</strong></li>
+      <li><strong>17. pants. Nosaukumu neveidošana un nelietošana valsts valodā</strong> — iestāžu, biedrību, komersantu, pasākumu nosaukumi: fiz. pers. no <strong>7 NSV (35 €)</strong> līdz <strong>28 NSV (140 €)</strong>, jur. pers. no <strong>28 NSV (140 €)</strong> līdz <strong>140 NSV (700 €)</strong></li>
+      <li><strong>18. pants. Valsts valodā noformētu dokumentu nepieņemšana</strong> — fiz. pers. no <strong>7 NSV (35 €)</strong> līdz <strong>28 NSV (140 €)</strong>, jur. pers. no <strong>28 NSV (140 €)</strong> līdz <strong>140 NSV (700 €)</strong></li>
+      <li><strong>19. pants. Valsts valodas nelietošana profesionālo un amata pienākumu veikšanai</strong> — brīdinājums vai no <strong>7 NSV (35 €)</strong> līdz <strong>140 NSV (700 €)</strong></li>
+      <li><strong>20. pants. Valsts valodas nelietošana lietvedībā un dokumentos</strong> — fiz. pers. no <strong>7 NSV (35 €)</strong> līdz <strong>28 NSV (140 €)</strong>, jur. pers. no <strong>28 NSV (140 €)</strong> līdz <strong>280 NSV (1400 €)</strong></li>
+      <li><strong>28. pants. Klajas necieņas izrādīšana pret valsts valodu</strong> — no <strong>7 NSV (35 €)</strong> līdz <strong>140 NSV (700 €)</strong></li>
+    </ul>
+  </div>
+
+  <div class="card"><div class="card-label">V nodaļa, 29.–30. pants</div><h3>Kompetence administratīvo pārkāpumu procesā</h3>
+    <p>APP par šajā likumā paredzētajiem pārkāpumiem veic:</p>
+    <ul>
+      <li><strong>Pārvaldes jomā:</strong> Valsts policija, pašvaldības policija, attiecīgā nozares iestāde (Uzņēmumu reģistrs, VID, Civilās aviācijas aģentūra, DVI, SPRK, Militārā policija, Valsts robežsardze, NBS Jūras spēku Krasta apsardze u.c.)</li>
+      <li><strong>Sabiedriskās kārtības jomā:</strong> Valsts policija, pašvaldības policija, pašvaldības administratīvā komisija (par 11.p. — sīko huligānismu), Valsts ugunsdzēsības un glābšanas dienests</li>
+      <li><strong>Valsts valodas jomā:</strong> Valsts valodas centrs, Valsts policija vai pašvaldības policija</li>
+    </ul>
+    <div class="highlight"><strong>Svarīgi:</strong> Šis ir viens no galvenajiem <strong>nozaru likumiem</strong>, kas nosaka konkrētos administratīvos pārkāpumus un sankcijas. Process notiek saskaņā ar AAL noteikumiem. Spēkā no 01.07.2020 (līdz ar AAL), ar grozījumiem līdz 01.04.2026.</div>
+  </div>
+</div>
+
+<!-- ===== KONTROLPIRKUMI ===== -->
+<div class="section" id="tkp">
+  <div class="section-header"><div class="section-num">★</div><div class="section-title">Kontrolpirkumi</div></div>
+  <div class="card"><h3>Kontrolpirkumu organizēšana un veikšana</h3>
+    <ul><li><strong>Mērķis</strong> — konstatēt pārkāpumus preču/pakalpojumu tirdzniecībā</li>
+    <li><strong>Veicēji</strong> — pilnvarotas amatpersonas, bieži sadarbojoties ar citām iestādēm</li>
+    <li><strong>Dokumentēšana</strong> — detalizēts kontrolpirkuma akts</li>
+    <li><strong>Pierādījumi</strong> — čeki, kvītis, foto/video, liecinieku paskaidrojumi</li>
+    <li><strong>Tipiski pārkāpumi</strong> — preču realizēšana bez dokumentiem, aplokšņu algas, nelegāla alkohola/tabakas tirdzniecība, kases aparātu lietošanas pārkāpumi, bezakcīzes preces</li>
+    <li><strong>Tiesiskums</strong> — jāveic stingri ievērojot normatīvajos aktos noteikto kārtību; pretējā gadījumā pierādījumi var tikt atzīti par nepieļaujamiem</li></ul>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div class="footer"><strong>Administratīvā pārkāpuma process</strong> — Valsts Policijas Koledža · Autors: M.iur Janeks Bahs</div>
+
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ===== LATVIAN HOLIDAYS =====
+function getHolidays(year) {
+  const h = [
+    [0,1],   // 1.janvāris — Jaunais gads
+    [4,1],   // 1.maijs — Darba svētki
+    [4,4],   // 4.maijs — Neatkarības deklarācijas diena
+    [5,23],  // 23.jūnijs — Līgo diena
+    [5,24],  // 24.jūnijs — Jāņu diena
+    [10,18], // 18.novembris — LR proklamēšanas diena
+    [11,24], // 24.decembris — Ziemassvētku vakars
+    [11,25], // 25.decembris — Pirmie Ziemassvētki
+    [11,26], // 26.decembris — Otrie Ziemassvētki
+    [11,31]  // 31.decembris — Vecgada diena
+  ];
+  const fixed = h.map(([m,d])=>new Date(year,m,d).getTime());
+  // Easter (Meijjer algorithm for Western Easter)
+  const a=year%19, b=Math.floor(year/100), c=year%100,
+    d=Math.floor(b/4), e=b%4, f=Math.floor((b+8)/25),
+    g=Math.floor((b-f+1)/3), hh=(19*a+b-d-g+15)%30,
+    i=Math.floor(c/4), k=c%4, l=(32+2*e+2*i-hh-k)%7,
+    m=Math.floor((a+11*hh+22*l)/451),
+    month=Math.floor((hh+l-7*m+114)/31)-1,
+    day=((hh+l-7*m+114)%31)+1;
+  const easter = new Date(year, month, day);
+  // Good Friday (Lielā Piektdiena)
+  const gf = new Date(easter); gf.setDate(gf.getDate()-2);
+  // Easter Monday (Otrās Lieldienas)
+  const em = new Date(easter); em.setDate(em.getDate()+1);
+  fixed.push(gf.getTime(), easter.getTime(), em.getTime());
+  return new Set(fixed);
+}
+
+function isHolidayOrWeekend(date) {
+  const d = date.getDay();
+  if (d===0||d===6) return true;
+  const holidays = getHolidays(date.getFullYear());
+  return holidays.has(new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime());
+}
+
+function nextWorkday(date) {
+  const d = new Date(date);
+  while (isHolidayOrWeekend(d)) d.setDate(d.getDate()+1);
+  return d;
+}
+
+function addWorkdays(start, days) {
+  const d = new Date(start);
+  let count = 0;
+  while (count < days) {
+    d.setDate(d.getDate()+1);
+    if (!isHolidayOrWeekend(d)) count++;
+  }
+  return d;
+}
+
+function addCalendarDays(start, days) {
+  const d = new Date(start);
+  d.setDate(d.getDate() + days);
+  return d;
+}
+
+function addMonths(start, months) {
+  const d = new Date(start);
+  d.setDate(d.getDate() + 1); // AAL 58.p. — termiņš sākas nākamajā dienā
+  d.setMonth(d.getMonth() + months);
+  return d;
+}
+
+function addYears(start, years) {
+  const d = new Date(start);
+  d.setDate(d.getDate() + 1); // AAL 58.p. — termiņš sākas nākamajā dienā
+  d.setFullYear(d.getFullYear() + years);
+  return d;
+}
+
+function adjustToWorkday(date) {
+  if (isHolidayOrWeekend(date)) return nextWorkday(date);
+  return date;
+}
+
+function fmt(d) {
+  const days = ['Svētdiena','Pirmdiena','Otrdiena','Trešdiena','Ceturtdiena','Piektdiena','Sestdiena'];
+  const months = ['janvāris','februāris','marts','aprīlis','maijs','jūnijs','jūlijs','augusts','septembris','oktobris','novembris','decembris'];
+  return `${days[d.getDay()]}, ${d.getDate()}. ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function fmtShort(d) {
+  return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
+}
+
+// ===== NOTIFICATION CALCULATOR =====
+function calcPaz() {
+  const dateStr = document.getElementById('pazDate').value;
+  if (!dateStr) return alert('Lūdzu, ievadiet datumu!');
+  const type = document.getElementById('pazType').value;
+  const start = new Date(dateStr);
+  let result, method, explanation;
+
+  if (type === 'klat') {
+    result = new Date(start);
+    method = 'Klātienē (personīgi izsniegts)';
+    explanation = 'Dokuments uzskatāms par paziņotu izsniegšanas brīdī.';
+  } else if (type === 'epasts' || type === 'vis') {
+    result = addWorkdays(start, 2);
+    method = type==='epasts' ? 'E-pasts / oficiālā e-adrese' : 'Valsts informācijas sistēma';
+    explanation = 'Dokuments uzskatāms par paziņotu otrajā darbdienā pēc nosūtīšanas (AAL 81.p.(1¹)).';
+  } else {
+    result = addCalendarDays(start, 8);
+    method = type==='pasts' ? 'Vienkāršā pasta sūtījumā' : 'Ierakstīts pasta sūtījums';
+    explanation = 'Dokuments uzskatāms par paziņotu astotajā dienā pēc nosūtīšanas.';
+  }
+
+  const wasHoliday = isHolidayOrWeekend(result);
+  const adjusted = adjustToWorkday(result);
+
+  const el = document.getElementById('pazResult');
+  el.innerHTML = `<h4>📬 ${method}</h4>
+    <p class="date-big">${fmtShort(adjusted)}</p>
+    <p style="font-size:1rem;color:var(--navy);font-weight:600">${fmt(adjusted)}</p>
+    <p class="detail">${explanation}</p>
+    ${wasHoliday && type!=='klat' ? '<p class="warning">⚠ Sākotnējā termiņa diena iekrīt brīvdienā/svētku dienā — pārcelta uz nākamo darbdienu.</p>' : ''}
+    <p class="detail" style="margin-top:10px">Pēc šī datuma sāk skaitīt pārsūdzēšanas un citus procesuālos termiņus.</p>`;
+  el.classList.add('show');
+}
+
+// ===== DEADLINE CALCULATOR =====
+document.getElementById('termType').addEventListener('change', function() {
+  document.getElementById('customTermGroup').style.display = this.value==='custom' ? 'block' : 'none';
+});
+
+function calcTerm() {
+  const dateStr = document.getElementById('termDate').value;
+  if (!dateStr) return alert('Lūdzu, ievadiet sākuma datumu!');
+  const type = document.getElementById('termType').value;
+  const start = new Date(dateStr);
+
+  let result, label, note='';
+  const termMap = {
+    '3dd': {fn:()=>addWorkdays(start,3), label:'3 darba dienas', note:'Lēmums uzsākt/atteikt APP vai pārsūtīt materiālus (AAL)'},
+    '5d': {fn:()=>addCalendarDays(start,5), label:'5 dienas', note:'Pavēste uz izskatīšanu pirms ir paziņots'},
+    '7d': {fn:()=>addCalendarDays(start,7), label:'7 dienas', note:'Lēmums AP lietā jāpaziņo dalībniekiem'},
+    '10dd': {fn:()=>addWorkdays(start,10), label:'10 darba dienas', note:'Lūgums atzīt par cietušo/aizskartā mantas īpašnieku'},
+    '10dd_pars': {fn:()=>addWorkdays(start,10), label:'10 darba dienas', note:'Pārsūdzēšanas termiņš augstākai amatpersonai (AAL 168.p.)'},
+    '15d': {fn:()=>addCalendarDays(start,15), label:'15 dienas', note:'Nosacīta daļēja atbrīvošana (50% naudas soda)'},
+    '30d': {fn:()=>addCalendarDays(start,30), label:'30 dienas', note:'Kalendāra dienu termiņš'},
+    '1m': {fn:()=>addMonths(start,1), label:'1 mēnesis', note:'Lēmums AP lietā jāpieņem (133.p.) / Naudas soda brīvprātīga samaksa (262.p.)'},
+    '4m': {fn:()=>addMonths(start,4), label:'4 mēneši', note:'Lēmuma pagarināšana AP lietā'},
+    '6m': {fn:()=>addMonths(start,6), label:'6 mēneši', note:'Ekspertīzes pagarinājums'},
+    '9m': {fn:()=>addMonths(start,9), label:'9 mēneši', note:'Ja nav lēmums — jāizbeidz APP'},
+    '1g': {fn:()=>addYears(start,1), label:'1 gads', note:'Naudas soda samaksas atlikšana/sadalīšana'},
+    '2g': {fn:()=>addYears(start,2), label:'2 gadi', note:'Noilguma termiņš AP / soda izpildes noilgums'},
+    '3g': {fn:()=>addYears(start,3), label:'3 gadi', note:'Noilgums konstatētam AP (atsevišķas jomas)'},
+    '5g': {fn:()=>addYears(start,5), label:'5 gadi', note:'Lēmuma par sodu izpildes noilgums'}
+  };
+
+  if (type === 'custom') {
+    const num = parseInt(document.getElementById('customNum').value);
+    const unit = document.getElementById('customUnit').value;
+    if (!num || num < 1) return alert('Ievadiet derīgu skaitli!');
+    if (unit==='d') result = addCalendarDays(start, num);
+    else if (unit==='dd') result = addWorkdays(start, num);
+    else if (unit==='m') result = addMonths(start, num);
+    else result = addYears(start, num);
+    label = num + ' ' + {d:'dienas',dd:'darba dienas',m:'mēneši',g:'gadi'}[unit];
+    note = 'Pielāgots termiņš';
+  } else {
+    const t = termMap[type];
+    result = t.fn();
+    label = t.label;
+    note = t.note;
+  }
+
+  // Check if termiņa sākums is next day (AAL 58.p.)
+  const actualStart = addCalendarDays(start, 1);
+  const wasHoliday = isHolidayOrWeekend(result);
+  const adjusted = adjustToWorkday(result);
+
+  const el = document.getElementById('termResult');
+  el.innerHTML = `<h4>⏱ Termiņš: ${label}</h4>
+    <p class="date-big">${fmtShort(adjusted)}</p>
+    <p style="font-size:1rem;color:var(--navy);font-weight:600">${fmt(adjusted)}</p>
+    <p class="detail">${note}</p>
+    <p class="detail">Termiņš sākas: <strong>${fmtShort(actualStart)}</strong> (nākamā diena pēc notikuma, AAL 58.p.)</p>
+    ${wasHoliday ? '<p class="warning">⚠ Termiņa pēdējā diena iekrīt brīvdienā/svētku dienā — pārcelta uz nākamo darbdienu (AAL 59.p.(2)).</p>' : ''}
+    <p class="detail" style="margin-top:6px">Procesuālo darbību var izpildīt termiņa pēdējā dienā līdz plkst. 24:00 (ja iestādē — līdz darba laika beigām).</p>`;
+  el.classList.add('show');
+}
+
+// ===== COMBO CALCULATOR =====
+document.getElementById('comboTerm').addEventListener('change', function() {
+  document.getElementById('comboCustomGroup').style.display = this.value==='custom' ? 'block' : 'none';
+});
+
+function calcCombo() {
+  const dateStr = document.getElementById('comboDate').value;
+  if (!dateStr) return alert('Lūdzu, ievadiet nosūtīšanas datumu!');
+  const notifType = document.getElementById('comboNotif').value;
+  const termType = document.getElementById('comboTerm').value;
+  const sendDate = new Date(dateStr);
+
+  // 1. SOLIS — aprēķināt paziņošanas datumu
+  let notifDate, notifMethod, notifDays;
+  if (notifType === 'klat') {
+    notifDate = new Date(sendDate);
+    notifMethod = 'Klātienē';
+    notifDays = '0 d.';
+  } else if (notifType === 'epasts' || notifType === 'vis') {
+    notifDate = addWorkdays(sendDate, 2);
+    notifMethod = notifType === 'epasts' ? 'E-pasts / e-adrese' : 'Valsts inf. sistēma';
+    notifDays = '+2 d.d.';
+  } else {
+    notifDate = addCalendarDays(sendDate, 8);
+    notifMethod = notifType === 'pasts' ? 'Vienkāršā pasts' : 'Ierakstīts pasts';
+    notifDays = '+8 d.';
+  }
+  const notifAdj = adjustToWorkday(notifDate);
+
+  // 2. SOLIS — aprēķināt termiņa beigas no paziņošanas datuma
+  let termResult, termLabel, termNote;
+  const comboTermMap = {
+    '10dd': { fn: () => addWorkdays(notifAdj, 10), label: '10 darba dienas', note: 'Pārsūdzēšanas termiņš (168.p.)' },
+    '10dd2': { fn: () => addWorkdays(notifAdj, 10), label: '10 darba dienas', note: 'Cietušā statusa lūguma izskatīšana (126.p.)' },
+    '5dd': { fn: () => addWorkdays(notifAdj, 5), label: '5 darba dienas', note: 'Termiņa atjaunošanas lēmums (169.p.)' },
+    '15d': { fn: () => addCalendarDays(notifAdj, 15), label: '15 dienas', note: 'Nosacīta daļēja atbrīvošana 50% (154.p.)' },
+    '1m': { fn: () => addMonths(notifAdj, 1), label: '1 mēnesis', note: 'Naudas soda brīvprātīga samaksa (262.p.)' }
+  };
+
+  if (termType === 'custom') {
+    const num = parseInt(document.getElementById('comboCustomNum').value);
+    const unit = document.getElementById('comboCustomUnit').value;
+    if (!num || num < 1) return alert('Ievadiet derīgu skaitli!');
+    if (unit === 'd') termResult = addCalendarDays(notifAdj, num);
+    else if (unit === 'dd') termResult = addWorkdays(notifAdj, num);
+    else termResult = addMonths(notifAdj, num);
+    termLabel = num + ' ' + { d: 'dienas', dd: 'darba dienas', m: 'mēneši' }[unit];
+    termNote = 'Pielāgots termiņš';
+  } else {
+    const t = comboTermMap[termType];
+    termResult = t.fn();
+    termLabel = t.label;
+    termNote = t.note;
+  }
+
+  const wasHoliday = isHolidayOrWeekend(termResult);
+  const finalDate = adjustToWorkday(termResult);
+
+  // Kopējais dienu skaits
+  const totalDays = Math.round((finalDate - sendDate) / (1000 * 60 * 60 * 24));
+
+  const el = document.getElementById('comboResult');
+  el.innerHTML = `
+    <h4>⚡ Apvienotais aprēķins</h4>
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0;font-size:.93rem">
+      <span style="color:var(--muted);font-weight:600">1. Nosūtīts:</span>
+      <span><strong>${fmtShort(sendDate)}</strong> — ${fmt(sendDate)}</span>
+      <span style="color:var(--muted);font-weight:600">2. Paziņots (${notifDays}):</span>
+      <span><strong>${fmtShort(notifAdj)}</strong> — ${fmt(notifAdj)} <em style="color:var(--muted)">(${notifMethod})</em></span>
+      <span style="color:var(--muted);font-weight:600">3. Termiņš (${termLabel}):</span>
+      <span style="font-size:1rem"><strong>${termNote}</strong></span>
+    </div>
+    <div style="background:var(--navy);color:#fff;padding:16px 20px;border-radius:10px;margin-top:12px">
+      <div style="font-size:.8rem;text-transform:uppercase;letter-spacing:1px;opacity:.7;margin-bottom:4px">Gala termiņš</div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900">${fmtShort(finalDate)}</div>
+      <div style="font-size:1rem;opacity:.85">${fmt(finalDate)}</div>
+      <div style="font-size:.85rem;margin-top:8px;opacity:.7">Kopā: ${totalDays} kalendāra dienas no nosūtīšanas brīža</div>
+    </div>
+    ${wasHoliday ? '<p class="warning" style="margin-top:10px">⚠ Termiņa pēdējā diena iekrita brīvdienā/svētku dienā — pārcelta uz nākamo darbdienu (AAL 59.p.(2)).</p>' : ''}
+    <p class="detail" style="margin-top:8px">Procesuālo darbību var izpildīt termiņa pēdējā dienā līdz plkst. 24:00 (ja iestādē — līdz darba laika beigām).</p>`;
+  el.classList.add('show');
+}
+
+// ===== SEARCH =====
+const searchData = [];
+document.querySelectorAll('.section').forEach(sec => {
+  const id = sec.id;
+  const titleEl = sec.querySelector('.section-title');
+  const sectionTitle = titleEl ? titleEl.textContent : '';
+  sec.querySelectorAll('.card').forEach(card => {
+    const h3 = card.querySelector('h3');
+    const cardTitle = h3 ? h3.textContent : '';
+    const text = card.textContent;
+    searchData.push({ id, sectionTitle, cardTitle, text, el: card });
+  });
+});
+
+let currentHighlightQuery = '';
+
+function clearHighlights() {
+  document.querySelectorAll('.search-highlight').forEach(el => {
+    const parent = el.parentNode;
+    parent.replaceChild(document.createTextNode(el.textContent), el);
+    parent.normalize();
+  });
+  document.querySelectorAll('.card.search-target').forEach(el => el.classList.remove('search-target'));
+  currentHighlightQuery = '';
+}
+
+function highlightInCard(card, query) {
+  const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, null);
+  const textNodes = [];
+  while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+  const re = new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+  let found = false;
+  textNodes.forEach(node => {
+    if (node.parentElement.closest('.card-label, .search-highlight')) return;
+    if (!re.test(node.textContent)) return;
+    re.lastIndex = 0;
+    const frag = document.createDocumentFragment();
+    let lastIdx = 0;
+    let match;
+    while ((match = re.exec(node.textContent)) !== null) {
+      found = true;
+      if (match.index > lastIdx) frag.appendChild(document.createTextNode(node.textContent.slice(lastIdx, match.index)));
+      const mark = document.createElement('span');
+      mark.className = 'search-highlight';
+      mark.textContent = match[1];
+      frag.appendChild(mark);
+      lastIdx = re.lastIndex;
+    }
+    if (lastIdx < node.textContent.length) frag.appendChild(document.createTextNode(node.textContent.slice(lastIdx)));
+    node.parentNode.replaceChild(frag, node);
+  });
+  if (found) card.classList.add('search-target');
+  return found;
+}
+
+function highlightAndScroll(sectionId, query) {
+  clearHighlights();
+  if (!query || query.length < 2) return;
+  currentHighlightQuery = query;
+
+  const section = document.getElementById(sectionId);
+  if (!section) return;
+
+  let firstHighlighted = null;
+  section.querySelectorAll('.card').forEach(card => {
+    if (card.textContent.toLowerCase().includes(query.toLowerCase())) {
+      highlightInCard(card, query);
+      if (!firstHighlighted) firstHighlighted = card;
+    }
+  });
+
+  if (firstHighlighted) {
+    firstHighlighted.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else {
+    section.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+function doSearch() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const resEl = document.getElementById('searchResults');
+  if (q.length < 2) { resEl.classList.remove('show'); clearHighlights(); return; }
+
+  const results = searchData.filter(d => d.text.toLowerCase().includes(q)).slice(0, 12);
+
+  if (results.length === 0) {
+    resEl.innerHTML = '<div class="sr-none">Nav rezultātu — mēģiniet citu meklēšanas frāzi</div>';
+  } else {
+    resEl.innerHTML = results.map(r => {
+      const idx = r.text.toLowerCase().indexOf(q);
+      const start = Math.max(0, idx - 40);
+      const end = Math.min(r.text.length, idx + q.length + 60);
+      let snippet = (start > 0 ? '...' : '') + r.text.substring(start, end) + (end < r.text.length ? '...' : '');
+      const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+      snippet = snippet.replace(re, '<mark>$1</mark>');
+      return `<div class="sr-item" onclick="highlightAndScroll('${r.id}','${q.replace(/'/g,"\\'")}');document.getElementById('searchResults').classList.remove('show');">
+        <div class="sr-section">${r.sectionTitle}</div>
+        <div class="sr-text">${snippet}</div>
+      </div>`;
+    }).join('');
+  }
+  resEl.classList.add('show');
+}
+
+document.getElementById('searchInput').addEventListener('input', function() {
+  doSearch();
+  if (this.value.trim().length < 2) clearHighlights();
+});
+document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key==='Escape') { document.getElementById('searchResults').classList.remove('show'); } });
+document.addEventListener('click', e => { if (!e.target.closest('.nav-bar')) document.getElementById('searchResults').classList.remove('show'); });
+
+// ===== NAV =====
+function scrollTo_(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+}
+
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('progress').style.width = pct + '%';
+  document.getElementById('scrollTop').classList.toggle('visible', h.scrollTop > 400);
+  const sections = document.querySelectorAll('.section');
+  let current = '';
+  sections.forEach(s => { if (s.getBoundingClientRect().top < 120) current = s.id; });
+  if (current) {
+    const sel = document.getElementById('navSelect');
+    if (sel.value !== current) sel.value = current;
+  }
+});
+
+// Set default dates
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('pazDate').value = today;
+document.getElementById('termDate').value = today;
+document.getElementById('comboDate').value = today;
+</script>
+</body>
+</html>
